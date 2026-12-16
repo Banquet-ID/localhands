@@ -1,0 +1,32 @@
+# Binaries
+*.exe
+*.dll
+*.syso
+dist/
+# Config & secrets — never commit
+config.json
+settings.json
+*.env
+.env*
+*api-key*
+*apikey*
+*token*
+*secret*
+credentials*
+*.pem
+*.key
+# Logs & runtime
+*.log
+audit*.jsonl
+process-output/
+# Python client cache
+__pycache__/
+*.pyc
+# OS/editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Internal design review notes
+.unslop-anything/

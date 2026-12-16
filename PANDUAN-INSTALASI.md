@@ -1,0 +1,78 @@
+# Panduan Instalasi LocalHands
+
+Aturan main: satu langkah, berhenti, kabari Muse hasilnya. Jangan kirim API key, token Settings, password, atau screenshot yang menampilkan API key lewat chat.
+
+## Langkah 1 — Jalankan agent
+
+Prasyarat: laptop Windows 64-bit dan file `LocalHands-0.2.2.exe` dari Muse.
+
+1. Simpan exe di folder yang mudah ditemukan, misalnya `C:\LocalHands\LocalHands-0.2.2.exe`.
+2. Klik dua kali exe tersebut.
+3. Windows SmartScreen mungkin memperingatkan karena exe belum ditandatangani sertifikat code-signing. Jangan lanjut bila nama file/hash tidak sama dengan yang Muse kirim.
+4. Jendela agent menampilkan alamat Settings lokal.
+5. Buka alamat Settings itu di browser laptop.
+6. Tambahkan folder yang Anda izinkan, lalu berhenti dan kabari Muse: “udah langkah 1”.
+
+Jangan tutup jendela agent selama pilot. Menutup jendela menghentikan agent.
+
+## Langkah 2 — Hubungkan Chrome harian
+
+1. Di Chrome harian buka `chrome://inspect/#remote-debugging`.
+2. Aktifkan remote debugging.
+3. Kembali ke Settings agent.
+4. Tekan **Hubungkan Chrome harian**.
+5. Klik **Allow** pada dialog Chrome.
+6. Status Settings harus menunjukkan Chrome harian terhubung.
+7. Berhenti dan kabari Muse: “udah langkah 2”.
+
+## Langkah 3 — Tailscale Serve privat
+
+Prasyarat: Tailscale di laptop sudah login ke tailnet Anda, MagicDNS aktif, dan HTTPS Certificates aktif. Ini **Serve**, bukan Funnel.
+
+Di PowerShell laptop:
+
+```powershell
+tailscale serve --bg <PORT_YANG_TAMPIL_DI_JENDELA_AGENT>
+tailscale serve status
+```
+
+Catat nama MagicDNS laptop yang tampil, bentuknya seperti `nama-laptop.tailnet.ts.net`. Nama host ini boleh dikirim ke Muse; API key tidak boleh.
+
+Berhenti dan kabari Muse nama MagicDNS-nya.
+
+Untuk mematikan Serve nanti:
+
+```powershell
+tailscale serve --https=443 off
+```
+
+## Langkah 4 — Muse masuk tailnet
+
+Muse akan memulai join Tailscale dari sisi Muse dan mengirim link persetujuan. pemilik menyetujui device Muse di link tersebut. Jangan kirim password Tailscale lewat chat.
+
+## Langkah 5 — API key ke koneksi aman Muse
+
+1. Di Settings agent tekan **Tampilkan API key**.
+2. Muse mengirim halaman koneksi aman Muse untuk host MagicDNS laptop.
+3. Masukkan API key hanya di halaman aman itu.
+4. Jangan tempel API key di WhatsApp/chat.
+
+## Langkah 6 — Tes core loop
+
+Muse akan menguji berurutan:
+
+1. Health agent.
+2. List folder pilihan pemilik.
+3. Baca satu file teks.
+4. Ambil satu file atas perintah pemilik.
+5. Buka satu file di laptop.
+6. Daftar tab Chrome harian.
+7. Buka URL dan screenshot tab.
+8. Buktikan file di luar folder izin dan `.ssh` ditolak.
+
+## Berhenti darurat
+
+- Tekan **Pause agent** di Settings, atau
+- tutup jendela agent, atau
+- jalankan `tailscale serve --https=443 off`, atau
+- putuskan kontrol Chrome dari Settings dan matikan remote debugging di `chrome://inspect/#remote-debugging`.

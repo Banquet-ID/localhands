@@ -1,0 +1,136 @@
+# LocalHands — Your Muse Partner
+
+**Stop clicking. Start delegating.**
+
+LocalHands adalah aplikasi Windows kecil yang memberi Muse "tangan" di laptop Anda sendiri. Muse berpikir dan memberi perintah; LocalHands yang mengerjakan di mesin Anda: membuka file, menjalankan program yang Anda izinkan, dan mengendalikan Chrome harian Anda — secara lokal, privat, dan hanya dengan izin Anda.
+
+## Tujuan
+
+AI assistant yang berjalan di cloud tidak bisa menyentuh file, program, dan browser yang sudah login di laptop Anda. LocalHands menjembatani itu tanpa menyerahkan kendali: pemilik laptop menentukan folder mana yang boleh diakses dan program mana yang boleh dijalankan. Di luar izin itu, agent menolak.
+
+## Fitur
+
+- **Your files, fetched.** List, baca, download, upload, dan buka file di folder yang Anda izinkan di Settings.
+- **Your apps, launched.** Agent memindai program terpasang dari banyak sumber (registry, Start Menu, Desktop, taskbar, App Paths, Program Files, AppData, WindowsApps, PATH, proses berjalan); Anda men-tick yang boleh dijalankan. Yang tidak di-tick tidak bisa dijalankan.
+- **Your Chrome, driven.** Buka tab, navigasi, klik, ketik, snapshot teks halaman, dan screenshot di Chrome harian Anda lewat remote debugging resmi Chrome.
+- **Full Akses sementara.** Untuk kebutuhan sesaat, pemilik bisa menyalakan akses bebas folder+program 30 menit atau 1 jam — hanya dari Settings lokal, mati sendiri, tercatat di audit log.
+- **Audit log lokal** untuk setiap aksi, tanpa isi file/API key.
+- **Background tanpa konsol.** Binary GUI Windows; double-click membuka Settings, agent jalan tersembunyi, autostart opsional.
+
+## Cara kerja
+
+```
+Muse (cloud) --HTTPS privat Tailscale--> LocalHands (loopback di laptop)
+                                            |- folder izin (dipilih pemilik)
+                                            |- program ter-tick (dipilih pemilik)
+                                            '- Chrome harian (remote debugging)
+```
+
+Agent hanya bind loopback. Akses jarak jauh hanya lewat Tailscale Serve HTTPS pada MagicDNS laptop Anda (bukan tunnel publik), dilindungi API key 256-bit yang di Windows tersimpan terenkripsi DPAPI. Settings hanya bisa dibuka dari laptop itu sendiri.
+
+## Cara pakai
+
+1. Build atau ambil `LocalHands-0.2.2.exe`, jalankan (double-click). Halaman Settings terbuka.
+2. Pilih folder yang boleh diakses Muse. Kosong = akses file mati.
+3. Tick program yang boleh dijalankan, lalu simpan. Kosong = tidak ada program yang bisa dijalankan.
+4. Pasang Tailscale di laptop dan di sisi Muse, lalu `tailscale serve` ke alamat lokal yang tampil di Settings.
+5. Masukkan API key dari Settings ke koneksi aman Muse. Jangan pernah kirim API key lewat chat.
+6. Opsional: hubungkan Chrome harian dari Settings (`chrome://inspect/#remote-debugging`).
+
+Panduan langkah demi langkah: `PANDUAN-INSTALASI.md`.
+
+## Batas
+
+- Windows saja saat ini (tidak ada versi Mac/Linux untuk pemakaian; kode Go bisa di-build untuk pengujian).
+- Agent tidak bisa mengklik di dalam jendela aplikasi desktop; ia menjalankan program dan mengendalikan Chrome.
+- Laptop mati/sleep = agent tidak bisa diakses; perintah gagal, tidak mengantre.
+- Tidak ada PowerShell bebas, telemetri, auto-update, atau elevasi admin.
+
+## Lisensi
+
+Belum dipilih pemilik proyek — keputusan pending. Sampai lisensi ditambahkan, kode ini tidak berlisensi terbuka.
+
+---
+
+
+## Keputusan yang terkunci
+
+- Folder izin ditentukan pemilik sendiri di Settings. Daftar kosong berarti akses file mati.
+- Browser adalah Chrome harian pemilik.
+- Download file dari folder izin berjalan otomatis atas perintah pemilik, tanpa popup setiap file.
+- Program yang boleh dijalankan dipilih pemilik sendiri di Settings lokal: agent memindai program terpasang dari banyak sumber (registry Uninstall, Start Menu, Desktop user/public/OneDrive, taskbar pinned, App Paths registry, scan exe terbatas Program Files/Program Files (x86)/%LOCALAPPDATA%\Programs level 1-2 dengan heuristik exe utama + batas waktu/jumlah, alias WindowsApps, PATH di luar folder sistem Windows, dan proses yang sedang berjalan), pemilik men-tick yang diizinkan lalu menyimpan. Hasil pindaian menampilkan sumbernya, bisa dicari dan difilter per sumber/status tick, uninstaller/updater/helper masuk kelompok "Lainnya/Helper" (tidak dibuang), dan interpreter/installer (Python, Node, msiexec, dll) berlabel BERISIKO dengan konfirmasi khusus sebelum tick. Yang tidak di-tick tidak bisa dijalankan. Daftar kosong berarti tidak ada program yang bisa dijalankan. Tambah manual + tombol Browse file .exe adalah cadangan bila program tetap tidak muncul.
+- Full Akses sementara: pemilik bisa menyalakan akses bebas folder+program selama 30 menit atau 1 jam, hanya dari Settings lokal, dengan hitung mundur dan tombol matikan sekarang. Mati sendiri saat waktu habis, tidak persisten setelah restart, dan tidak bisa dinyalakan lewat API remote (tidak ada route API untuk itu). Selama aktif, audit berpenanda FULL dan health menampilkan statusnya. Path sensitif dan shell host tetap diblokir bahkan selama Full Akses.
+- Config lama tetap jalan setelah rebrand: folder config `%APPDATA%\KakamLaptopAgent` dipertahankan apa adanya (folder izin, program ter-tick, dan API key DPAPI tidak berubah), nama value autostart registry dan mutex single-instance juga dipertahankan supaya tidak dobel.
+
+## Keamanan
+
+- Agent bind loopback saja, mencoba port 8765 lalu 18765/28765/port bebas bila bentrok. Port aktif tampil di halaman Settings (Alamat lokal).
+- Akses jarak jauh hanya melalui Tailscale Serve HTTPS pada MagicDNS laptop, bukan Funnel/tunnel publik.
+- API key 256-bit, di Windows disimpan terenkripsi DPAPI untuk user yang sama.
+- Settings hanya dari laptop lokal dan token sesi yang dicetak saat agent start. Request hasil proxy Tailscale ditolak untuk Settings.
+- Path guard menolak keluar folder izin, symlink/junction keluar root, `.ssh`, `.env`, private key, profil Chrome, dan area sensitif lain.
+- Tidak ada PowerShell bebas, telemetri, auto-update, atau autostart admin.
+- Menjalankan program: hanya dari daftar tick pemilik, dipanggil dengan nama/id (bukan path bebas dari request), tanpa shell, tanpa elevasi/admin. Pengecualian satu-satunya: selama Full Akses sementara aktif (dinyalakan pemilik dari Settings lokal, maks 1 jam), program .exe boleh dipanggil dengan path absolut. Shell/script host (cmd, PowerShell, pwsh, wscript, dan sejenisnya) tidak bisa didaftarkan dan tetap ditolak total, termasuk selama Full Akses. Argumen hanya flag sederhana dan path di dalam folder izin (atau path non-sensitif selama Full Akses); karakter shell ditolak. Hasil pindaian program terpasang hanya tampil di Settings lokal; API hanya melihat program yang sudah di-tick, termasuk selama Full Akses.
+- Agent hanya bisa menghentikan proses yang ia jalankan sendiri. Output proses dicatat terbatas (maks 5 MB per proses) di folder config agent.
+- Audit log lokal tanpa isi file/API key.
+- Pause dari Settings menghentikan tool selain health.
+- Build Windows adalah binary GUI-subsystem (`-H=windowsgui`): tidak ada jendela konsol/PowerShell yang menetap. Double-click exe membuka Settings sekali untuk setup, lalu agent jalan tersembunyi di background; menutup halaman Settings tidak mematikan agent. Double-click lagi saat agent jalan membuka Settings lagi. Autostart (`--background`) tidak membuka apa pun. Program yang dijalankan agent tampil normal sebagai aplikasinya sendiri, tanpa jendela shell tambahan.
+- Karena tidak ada konsol, error saat agent gagal jalan ditulis ke `agent-error.log` di folder config agent dan ditampilkan sebagai kotak pesan yang menunjuk file log itu.
+
+## Chrome harian
+
+Chrome modern tidak mengizinkan `--remote-debugging-port` pada profil default. Agent memakai jalur resmi `chrome://inspect/#remote-debugging`:
+
+1. Buka `chrome://inspect/#remote-debugging` di Chrome harian.
+2. Aktifkan remote debugging.
+3. Di Settings agent tekan **Hubungkan Chrome harian**.
+4. Klik **Allow** pada dialog Chrome.
+
+Agent mempertahankan satu koneksi CDP persisten agar dialog Allow tidak muncul untuk setiap perintah. Putuskan dari Settings bila selesai.
+
+## Instalasi pilot
+
+Panduan langkah demi langkah ada di `PANDUAN-INSTALASI.md`. Jangan lompat langkah dan jangan kirim API key/token Settings lewat chat.
+
+## Build
+
+```powershell
+go test ./...
+$env:GOOS='windows'; $env:GOARCH='amd64'; $env:CGO_ENABLED='0'
+go build -trimpath -ldflags='-s -w -H=windowsgui' -o dist/LocalHands-0.2.2.exe .
+```
+
+Icon exe LocalHands (monogram lh + titik lime) tertanam lewat `rsrc_windows_amd64.syso` (resource RT_ICON/RT_GROUP_ICON, 6 ukuran PNG dari `localhands.ico`). Regenerasi dengan `python3 tools-make-icon-syso.py` bila logo berubah; tidak perlu rsrc/goversioninfo.
+
+```powershell
+```
+
+## API ringkas
+
+Semua endpoint tool memerlukan `Authorization: Bearer <API key>`.
+
+- `GET /api/health`
+- `GET /api/files/list?path=...`
+- `GET /api/files/read?path=...`
+- `GET /api/files/download?path=...`
+- `POST /api/files/upload?path=...&overwrite=false`
+- `POST /api/open` dengan JSON `{"path":"..."}`
+- `GET /api/programs` daftar program yang di-tick pemilik saja
+- `POST /api/programs/run` dengan JSON `{"program":"Unreal Editor","args":["D:\\Proyek\\Game.uproject","-log"],"workingDirectory":"D:\\Proyek"}` (`workingDirectory` opsional, harus di dalam folder izin)
+- `GET /api/programs/status` atau `GET /api/programs/status?id=...`
+- `POST /api/programs/stop` dengan JSON `{"id":"..."}` hanya proses yang dijalankan agent
+- `GET /api/settings/programs/discovered` pindaian program terpasang (dengan sumber, kelompok utama/helper, label berisiko), hanya Settings lokal (loopback + token Settings), bukan API
+- `POST /api/settings/programs/browse` pemilih file .exe native Windows, hanya Settings lokal
+- `POST /api/settings/full-access` `{minutes:30|60}` dan `POST /api/settings/full-access/stop`, hanya Settings lokal; tidak ada padanannya di API remote
+- `GET /api/health` juga melaporkan `name`, `slogan`, `fullAccess`, `fullAccessSecondsRemaining`
+- `GET /api/browser/status`
+- `POST /api/browser/connect`
+- `POST /api/browser/disconnect`
+- `GET /api/browser/tabs`
+- `POST /api/browser/open` dengan JSON `{"url":"https://..."}`
+- `POST /api/browser/navigate` dengan JSON `{"targetId":"...","url":"https://..."}`
+- `POST /api/browser/click` dengan JSON `{"targetId":"...","selector":"..."}`
+- `POST /api/browser/click-text` dengan JSON `{"targetId":"...","text":"TIME OFF","exact":true}`
+- `GET /api/browser/snapshot?targetId=...` untuk teks halaman dan kontrol yang terlihat
+- `POST /api/browser/type` dengan JSON `{"targetId":"...","selector":"...","text":"...","submit":false}`
+- `GET /api/browser/screenshot?targetId=...`
