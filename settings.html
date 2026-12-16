@@ -87,6 +87,22 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--ink);border-rad
 details{margin:18px 0 0}summary{cursor:pointer;font-weight:700;padding:6px 0;color:var(--muted)}
 button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
 footer{max-width:1240px;margin:0 auto;padding:0 clamp(20px,5vw,64px) 40px;color:var(--muted);font-size:14px;display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between}
+
+.off-btn{background:var(--danger);border-color:var(--danger);color:#fff;font-size:16px;padding:13px 24px}
+.off-btn:hover{background:#b93821;border-color:#b93821}
+.off-overlay{display:none;position:fixed;inset:0;background:rgba(10,10,10,.72);z-index:50;place-items:center;padding:20px}
+.off-overlay.show{display:grid}
+.off-modal{background:#fff;color:var(--ink);border-radius:22px;max-width:560px;width:100%;padding:30px;max-height:90vh;overflow:auto}
+.off-modal h2{margin:0 0 6px;font-size:26px;letter-spacing:-.02em}
+.off-modal .off-lead{color:var(--muted);line-height:1.55;margin:0 0 18px}
+.off-diff{border:1.5px solid var(--line);border-radius:14px;padding:6px 18px;margin:0 0 18px}
+.off-diff p{margin:12px 0;line-height:1.55}
+.off-choice{display:flex;gap:12px;align-items:flex-start;border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 10px;cursor:pointer;font-weight:400}
+.off-choice input{width:20px;height:20px;flex:none;accent-color:var(--danger);margin-top:2px}
+.off-choice b{display:block}
+.off-choice small{color:var(--muted);line-height:1.5}
+.off-confirm{background:var(--danger);border-color:var(--danger);color:#fff}
+.off-confirm:hover{background:#b93821;border-color:#b93821}
 @media(hover:hover){nav a:hover{background:#1d211c;color:#fff}button:hover{border-color:#7db81f}button.primary:hover{background:#96d425}.pill:hover{background:#96d425}}
 @media(max-width:900px){.hero-grid{grid-template-columns:1fr}.features{grid-template-columns:1fr}.feature+.feature{border-left:0;padding-left:0}.feature{padding-right:0}}
 </style>
@@ -99,6 +115,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 clamp(20px,5vw,64px) 40px;color:
     <nav aria-label="Bagian Settings">
       <a href="#folder">Files</a><a href="#program">Programs</a><a href="#bersih">Bersih-bersih</a><a href="#pengaturan">Browser</a><a href="#log">Log</a>
     </nav>
+    <button id="powerOff" class="off-btn" type="button">⏻ Matikan LocalHands</button>
   </div>
   <div class="hero-grid">
     <div>
@@ -138,6 +155,25 @@ footer{max-width:1240px;margin:0 auto;padding:0 clamp(20px,5vw,64px) 40px;color:
   <p id="message" role="status"></p>
 </header>
 
+
+<div class="off-overlay" id="offOverlay" role="dialog" aria-modal="true" aria-labelledby="offTitle">
+  <div class="off-modal">
+    <h2 id="offTitle">Matikan LocalHands?</h2>
+    <p class="off-lead">Biar nggak ketuker, ini bedanya:</p>
+    <div class="off-diff">
+      <p><b>Tutup tab Settings</b>: LocalHands tetap jalan di latar. Muse masih bisa akses laptop.</p>
+      <p><b>Pause</b>: LocalHands hidup, tapi menolak perintah Muse sampai kamu Resume.</p>
+      <p><b>OFF (tombol ini)</b>: proses LocalHands mati beneran, hilang dari Task Manager. Muse tidak bisa akses laptop sampai kamu jalankan exe-nya lagi manual.</p>
+    </div>
+    <label class="off-choice"><input type="radio" name="offMode" value="now" checked><span><b>Matikan sekarang saja</b><small>Autostart tetap. LocalHands hidup lagi sendiri saat login Windows berikutnya.</small></span></label>
+    <label class="off-choice"><input type="radio" name="offMode" value="autostart-off"><span><b>Matikan + autostart off</b><small>Tidak hidup lagi sendiri. Kamu yang jalankan exe-nya manual kalau mau menyalakan.</small></span></label>
+    <div class="row" style="margin-top:18px">
+      <button id="offConfirm" class="off-confirm" type="button">Ya, matikan sekarang</button>
+      <button id="offCancel" type="button">Batal</button>
+    </div>
+  </div>
+</div>
+
 <div class="features">
   <div class="feature"><div class="num">01</div><h2>Your files, fetched.</h2><p>Tell Muse what you need. LocalHands finds it, opens it, puts it right there — only inside folders you allow.</p><a href="#folder">Atur folder izin</a></div>
   <div class="feature"><div class="num">02</div><h2>Your apps, launched.</h2><p>Tick the programs Muse may run. Unticked apps stay untouched, risky ones are labelled.</p><a href="#program">Pilih program</a></div>
@@ -147,7 +183,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 clamp(20px,5vw,64px) 40px;color:
 <main>
   <section id="status-section">
     <h2>Status agent</h2>
-    <p class="muted">Settings lokal, hanya untuk laptop ini. Jangan kirim API key lewat chat. Menutup halaman ini tidak mematikan agent.</p>
+    <p class="muted">Settings lokal, hanya untuk laptop ini. Jangan kirim API key lewat chat. Menutup halaman ini tidak mematikan agent — pakai tombol merah Matikan LocalHands di atas kalau mau prosesnya mati beneran.</p>
     <div class="cards">
       <div class="card"><div class="label">Status Agent</div><div class="big lime" id="cardAgent">…</div><div class="sub" id="cardAgentSub">Memuat status…</div></div>
       <div class="card"><div class="label">Folder Izin</div><div class="big" id="cardFolders">…</div><div class="sub" id="cardFoldersSub">Memuat…</div></div>
@@ -583,6 +619,24 @@ $('saveLimit').onclick = async () => {
 };
 $('enableAutostart').onclick = async () => { try { settings.autostart = true; await save('Autostart aktif. Agent akan jalan setiap Windows login.'); } catch(e) { say(e.message); } };
 $('disableAutostart').onclick = async () => { try { settings.autostart = false; await save('Autostart dimatikan.'); } catch(e) { say(e.message); } };
+
+$('powerOff').onclick = () => { $('offOverlay').classList.add('show'); $('offConfirm').focus(); };
+$('offCancel').onclick = () => { $('offOverlay').classList.remove('show'); };
+$('offOverlay').addEventListener('click', (e) => { if (e.target === $('offOverlay')) $('offOverlay').classList.remove('show'); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $('offOverlay').classList.remove('show'); });
+$('offConfirm').onclick = async () => {
+  const mode = document.querySelector('input[name=offMode]:checked').value;
+  $('offConfirm').disabled = true;
+  try {
+    const data = await api('/api/settings/shutdown', { method: 'POST', body: JSON.stringify({ confirm: true, disableAutostart: mode === 'autostart-off' }) });
+    document.body.innerHTML = '<main style="max-width:640px;margin:12vh auto;padding:0 24px;text-align:center">'
+      + '<h1 style="font-size:40px;letter-spacing:-.03em">LocalHands mati.</h1>'
+      + '<p style="color:#5c665c;line-height:1.6;font-size:18px">' + data.message + '<br>Tab ini boleh ditutup.</p></main>';
+  } catch (e) {
+    $('offConfirm').disabled = false;
+    say(e.message);
+  }
+};
 $('pause').onclick = async () => { try { settings.paused = true; await save('Agent di-pause.'); } catch(e) { say(e.message); } };
 $('resume').onclick = async () => { try { settings.paused = false; await save('Agent aktif lagi.'); } catch(e) { say(e.message); } };
 $('connectChrome').onclick = async () => {

@@ -14,6 +14,7 @@ AI assistant yang berjalan di cloud tidak bisa menyentuh file, program, dan brow
 - **Your apps, launched.** Agent memindai program terpasang dari banyak sumber (registry, Start Menu, Desktop, taskbar, App Paths, Program Files, AppData, WindowsApps, PATH, proses berjalan); Anda men-tick yang boleh dijalankan. Yang tidak di-tick tidak bisa dijalankan.
 - **Your Chrome, driven.** Buka tab, navigasi, klik, ketik, snapshot teks halaman, dan screenshot di Chrome harian Anda lewat remote debugging resmi Chrome.
 - **Full Akses.** Pemilik bisa menyalakan akses bebas folder+program 30 menit, 1 jam, atau permanen — hanya dari Settings lokal, tercatat di audit log. Permanen butuh konfirmasi dua langkah dan tetap nyala melewati restart sampai dimatikan manual.
+- **Tombol OFF (v0.2.6).** Tombol merah **Matikan LocalHands** di atas halaman Settings mematikan proses beneran (hilang dari Task Manager), dengan pilihan matikan sekarang saja (autostart tetap, hidup lagi saat login Windows berikutnya) atau matikan + autostart off. Beda tiga hal: tutup tab Settings = agent tetap jalan; Pause = agent hidup tapi menolak perintah Muse; OFF = proses mati, Muse tidak bisa akses laptop sampai exe dijalankan lagi manual. Endpoint shutdown hanya bisa dipanggil dari Settings lokal (loopback + token Settings); API key jarak jauh/Tailscale ditolak, jadi Muse tidak bisa mematikan agent dari jauh. Program yang sedang dijalankan agent ikut dihentikan; config/API key/folder izin/tick/Full Akses tidak berubah.
 - **Bersih-bersih aman (v0.2.5).** Preview dulu, lalu item sampah dari tiga kategori predefined saja (Temp pengguna >24 jam; `A:\_tmp`/`A:\tmp` >7 hari bila `A:\` folder izin; exe agent lama di `A:\Tools` selain yang berjalan dan versi tertinggi) dipindah ke karantina `%LOCALAPPDATA%\LocalHands\Quarantine\<timestamp>` dengan manifest JSON — bukan hapus permanen, bisa di-restore, restore menolak menimpa. Downloads/Documents/Recycle Bin/Windows Temp/cache Chrome/registry/uninstall tidak pernah disentuh; symlink dan file terkunci dilewati dan dilaporkan.
 - **Audit log lokal** untuk setiap aksi, tanpa isi file/API key.
 - **Background tanpa konsol.** Binary GUI Windows; double-click membuka Settings, agent jalan tersembunyi, autostart opsional.
@@ -31,7 +32,7 @@ Agent hanya bind loopback. Akses jarak jauh hanya lewat Tailscale Serve HTTPS pa
 
 ## Cara pakai
 
-1. Build atau ambil `LocalHands-0.2.5.exe`, jalankan (double-click). Halaman Settings terbuka.
+1. Build atau ambil `LocalHands-0.2.6.exe`, jalankan (double-click). Halaman Settings terbuka.
 2. Pilih folder yang boleh diakses Muse. Kosong = akses file mati.
 3. Tick program yang boleh dijalankan, lalu simpan. Kosong = tidak ada program yang bisa dijalankan.
 4. Pasang Tailscale di laptop dan di sisi Muse, lalu `tailscale serve` ke alamat lokal yang tampil di Settings.
@@ -74,7 +75,7 @@ Belum dipilih pemilik proyek — keputusan pending. Sampai lisensi ditambahkan, 
 - Menjalankan program: hanya dari daftar tick pemilik, dipanggil dengan nama/id (bukan path bebas dari request), tanpa shell, tanpa elevasi/admin. Pengecualian satu-satunya: selama Full Akses aktif (sementara maks 1 jam atau permanen, dinyalakan pemilik dari Settings lokal), program .exe boleh dipanggil dengan path absolut. Shell/script host (cmd, PowerShell, pwsh, wscript, dan sejenisnya) tidak bisa didaftarkan dan tetap ditolak total, termasuk selama Full Akses. Argumen hanya flag sederhana dan path di dalam folder izin (atau path non-sensitif selama Full Akses); karakter shell ditolak. Hasil pindaian program terpasang hanya tampil di Settings lokal; API hanya melihat program yang sudah di-tick, termasuk selama Full Akses.
 - Agent hanya bisa menghentikan proses yang ia jalankan sendiri. Output proses dicatat terbatas (maks 5 MB per proses) di folder config agent.
 - Audit log lokal tanpa isi file/API key.
-- Pause dari Settings menghentikan tool selain health.
+- Pause dari Settings menghentikan tool selain health; proses tetap hidup. Untuk mematikan proses beneran pakai tombol OFF **Matikan LocalHands** di Settings lokal — endpoint-nya menolak API key jarak jauh.
 - Build Windows adalah binary GUI-subsystem (`-H=windowsgui`): tidak ada jendela konsol/PowerShell yang menetap. Double-click exe membuka Settings sekali untuk setup, lalu agent jalan tersembunyi di background; menutup halaman Settings tidak mematikan agent. Double-click lagi saat agent jalan membuka Settings lagi. Autostart (`--background`) tidak membuka apa pun. Program yang dijalankan agent tampil normal sebagai aplikasinya sendiri, tanpa jendela shell tambahan.
 - Karena tidak ada konsol, error saat agent gagal jalan ditulis ke `agent-error.log` di folder config agent dan ditampilkan sebagai kotak pesan yang menunjuk file log itu.
 
@@ -98,7 +99,7 @@ Panduan langkah demi langkah ada di `PANDUAN-INSTALASI.md`. Jangan lompat langka
 ```powershell
 go test ./...
 $env:GOOS='windows'; $env:GOARCH='amd64'; $env:CGO_ENABLED='0'
-go build -trimpath -ldflags='-s -w -H=windowsgui' -o dist/LocalHands-0.2.5.exe .
+go build -trimpath -ldflags='-s -w -H=windowsgui' -o dist/LocalHands-0.2.6.exe .
 ```
 
 Icon exe LocalHands (monogram lh + titik lime) tertanam lewat `rsrc_windows_amd64.syso` (resource RT_ICON/RT_GROUP_ICON, 6 ukuran PNG dari `localhands.ico`). Regenerasi dengan `python3 tools-make-icon-syso.py` bila logo berubah; tidak perlu rsrc/goversioninfo.

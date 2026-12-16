@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"crypto/rand"
 	"crypto/sha256"
 	"crypto/subtle"
@@ -25,7 +26,7 @@ import (
 	"unicode/utf8"
 )
 
-const version = "0.2.5"
+const version = "0.2.6"
 const appName = "LocalHands"
 const appSlogan = "Your Muse Partner"
 
@@ -88,6 +89,11 @@ type agent struct {
 	cleanupQuarantineDir string
 	cleanupExePath       string
 	cleanupClock         func() time.Time
+	// Tombol OFF (v0.2.6): shutdownHook diisi run() dengan server.Shutdown;
+	// tes menginjeksi hook sendiri supaya proses tes tidak ikut mati.
+	shutdownHook    func()
+	shutdownOnce    sync.Once
+	autostartSetter func(bool) error
 }
 
 func userHomeDir() (string, error) {
@@ -1428,6 +1434,7 @@ func (a *agent) routes() http.Handler {
 	mux.HandleFunc("POST /api/settings/cleanup/preview", a.requireSettings(a.cleanupPreviewHandler))
 	mux.HandleFunc("POST /api/settings/cleanup/run", a.requireSettings(a.cleanupRunHandler))
 	mux.HandleFunc("POST /api/settings/cleanup/restore", a.requireSettings(a.cleanupRestoreHandler))
+	mux.HandleFunc("POST /api/settings/shutdown", a.requireSettings(a.settingsShutdownHandler))
 	mux.HandleFunc("POST /api/settings/chrome/connect", a.requireSettings(a.browserConnectHandler))
 	mux.HandleFunc("POST /api/settings/chrome/disconnect", a.requireSettings(a.browserDisconnectHandler))
 
@@ -1506,6 +1513,13 @@ func run(background bool) error {
 		ReadHeaderTimeout: 10 * time.Second,
 		IdleTimeout:       120 * time.Second,
 	}
+	// Tombol OFF: shutdown server membuat Serve kembali, run() selesai,
+	// defer releaseInstance melepas single-instance lock, proses exit.
+	agent.shutdownHook = func() {
+		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+		_ = server.Shutdown(ctx)
+	}
 	settingsURL := fmt.Sprintf("http://%s/settings?token=%s", addr, agent.settingsToken)
 	// The Windows build is a GUI-subsystem binary: no console window ever.
 	// Foreground start (double-click) opens Settings once for setup; the
@@ -1520,7 +1534,12 @@ func run(background bool) error {
 			}
 		}()
 	}
-	return server.Serve(listener)
+	err = server.Serve(listener)
+	_ = os.Remove(agent.runtimePath)
+	if errors.Is(err, http.ErrServerClosed) {
+		return nil
+	}
+	return err
 }
 
 func main() {

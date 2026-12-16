@@ -4,9 +4,9 @@ Aturan main: satu langkah, berhenti, kabari Muse hasilnya. Jangan kirim API key,
 
 ## Langkah 1 — Jalankan agent
 
-Prasyarat: laptop Windows 64-bit dan file `LocalHands-0.2.5.exe` dari Muse.
+Prasyarat: laptop Windows 64-bit dan file `LocalHands-0.2.6.exe` dari Muse.
 
-1. Simpan exe di folder yang mudah ditemukan, misalnya `C:\LocalHands\LocalHands-0.2.5.exe`.
+1. Simpan exe di folder yang mudah ditemukan, misalnya `C:\LocalHands\LocalHands-0.2.6.exe`.
 2. Klik dua kali exe tersebut.
 3. Windows SmartScreen mungkin memperingatkan karena exe belum ditandatangani sertifikat code-signing. Jangan lanjut bila nama file/hash tidak sama dengan yang Muse kirim.
 4. Jendela agent menampilkan alamat Settings lokal.
@@ -70,9 +70,17 @@ Muse akan menguji berurutan:
 7. Buka URL dan screenshot tab.
 8. Buktikan file di luar folder izin dan `.ssh` ditolak.
 
+## Mematikan LocalHands
+
+Ada tiga hal yang beda, jangan ketuker:
+
+- **Tutup tab Settings** — LocalHands tetap jalan di latar. Muse masih bisa akses laptop.
+- **Pause agent** di Settings — LocalHands hidup, tapi menolak perintah Muse sampai Anda tekan Resume.
+- **Tombol merah Matikan LocalHands** di atas halaman Settings — proses mati beneran, hilang dari Task Manager. Muse tidak bisa akses laptop sampai Anda jalankan exe-nya lagi manual. Di konfirmasi ada pilihan: matikan sekarang saja (autostart tetap, hidup lagi saat login Windows berikutnya) atau matikan + autostart off (tidak hidup lagi sendiri).
+
 ## Berhenti darurat
 
-- Tekan **Pause agent** di Settings, atau
-- tutup jendela agent, atau
+- Tekan tombol merah **Matikan LocalHands** di Settings, atau
+- tekan **Pause agent** di Settings, atau
 - jalankan `tailscale serve --https=443 off`, atau
 - putuskan kontrol Chrome dari Settings dan matikan remote debugging di `chrome://inspect/#remote-debugging`.
