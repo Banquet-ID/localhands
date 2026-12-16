@@ -25,7 +25,7 @@ import (
 	"unicode/utf8"
 )
 
-const version = "0.2.2"
+const version = "0.2.4"
 const appName = "LocalHands"
 const appSlogan = "Your Muse Partner"
 
@@ -38,6 +38,9 @@ type settings struct {
 	Paused            bool             `json:"paused"`
 	MaxDownloadBytes  int64            `json:"maxDownloadBytes"`
 	ChromeUserDataDir string           `json:"chromeUserDataDir,omitempty"`
+	// FullAccessPermanent (v0.2.4) is persisted only when the owner turns
+	// it on from local Settings; omitempty keeps old installs unchanged.
+	FullAccessPermanent bool `json:"fullAccessPermanent,omitempty"`
 }
 
 type settingsResponse struct {
@@ -52,6 +55,8 @@ type settingsResponse struct {
 	// settingsPutHandler ignores these fields on purpose.
 	FullAccess                 bool   `json:"fullAccess"`
 	FullAccessSecondsRemaining int    `json:"fullAccessSecondsRemaining"`
+	FullAccessPermanent        bool   `json:"fullAccessPermanent"`
+	FullAccessMode             string `json:"fullAccessMode"`
 	LocalAddr                  string `json:"localAddr,omitempty"`
 	Autostart                  bool   `json:"autostart"`
 	AutostartPath              string `json:"autostartPath,omitempty"`
@@ -73,8 +78,8 @@ type agent struct {
 	processes         map[string]*managedProcess
 	rateMu            sync.Mutex
 	rate              map[string][]time.Time
-	// Full Akses sementara: memory-only deadline, zero = off. Never
-	// persisted, so restart always starts with it off.
+	// Full Akses sementara: memory-only deadline, zero = off, never
+	// persisted. Permanent mode lives in cfg.FullAccessPermanent.
 	fullMu    sync.Mutex
 	fullUntil time.Time
 }
@@ -349,8 +354,8 @@ func (a *agent) audit(tool, detail string, ok bool, err error) {
 		"detail": truncate(detail, 500),
 		"ok":     ok,
 	}
-	if a.fullAccessActive() {
-		entry["mode"] = "FULL"
+	if mode := a.fullAccessAuditMode(); mode != "" {
+		entry["mode"] = mode
 	}
 	if err != nil {
 		entry["error"] = truncate(err.Error(), 500)
@@ -623,8 +628,10 @@ func (a *agent) healthHandler(w http.ResponseWriter, r *http.Request) {
 		"allowedRoots":               len(cfg.AllowedRoots),
 		"allowedPrograms":            len(cfg.AllowedPrograms),
 		"chromeConnected":            a.cdp.connected(),
-		"fullAccess":                 remaining > 0,
+		"fullAccess":                 a.fullAccessActive(),
 		"fullAccessSecondsRemaining": remaining,
+		"fullAccessPermanent":        a.fullAccessPermanent(),
+		"fullAccessMode":             a.fullAccessModeName(),
 	})
 }
 
@@ -1300,7 +1307,7 @@ func (a *agent) settingsGetHandler(w http.ResponseWriter, r *http.Request) {
 		Version: version, AllowedRoots: cfg.AllowedRoots, AllowedPrograms: programs, Paused: cfg.Paused,
 		MaxDownloadBytes: cfg.MaxDownloadBytes, ChromeUserDataDir: cfg.ChromeUserDataDir,
 		ChromeConnected: a.cdp.connected(), LocalAddr: a.localAddr(), Autostart: autostart, AutostartPath: autostartPath,
-		FullAccess: a.fullAccessActive(), FullAccessSecondsRemaining: a.fullAccessRemaining(),
+		FullAccess: a.fullAccessActive(), FullAccessSecondsRemaining: a.fullAccessRemaining(), FullAccessPermanent: a.fullAccessPermanent(), FullAccessMode: a.fullAccessModeName(),
 	})
 }
 
@@ -1410,6 +1417,7 @@ func (a *agent) routes() http.Handler {
 	mux.HandleFunc("GET /api/settings/programs/discovered", a.requireSettings(a.discoveredProgramsHandler))
 	mux.HandleFunc("POST /api/settings/programs/browse", a.requireSettings(a.browseProgramHandler))
 	mux.HandleFunc("POST /api/settings/full-access", a.requireSettings(a.settingsFullAccessHandler))
+	mux.HandleFunc("POST /api/settings/full-access/permanent", a.requireSettings(a.settingsFullAccessPermanentHandler))
 	mux.HandleFunc("POST /api/settings/full-access/stop", a.requireSettings(a.settingsFullAccessStopHandler))
 	mux.HandleFunc("POST /api/settings/chrome/connect", a.requireSettings(a.browserConnectHandler))
 	mux.HandleFunc("POST /api/settings/chrome/disconnect", a.requireSettings(a.browserDisconnectHandler))

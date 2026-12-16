@@ -3,296 +3,207 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LocalHands — Settings</title>
+<title>LocalHands — Your Muse Partner</title>
 <link rel="icon" type="image/png" href="data:image/png;base64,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">
 <style>
-  :root {
-    color-scheme: dark;
-    --bg: #0b0e0c; --panel: #121613; --panel-2: #171c18; --line: #26302a;
-    --text: #eef3ee; --muted: #9db3a4; --lime: #b6f09c; --lime-strong: #8fe388;
-    --lime-ink: #10240f; --danger: #ff9d8a; --radius: 14px;
-    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-  }
-  * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
-  body { margin: 0; background: var(--bg); color: var(--text); }
-  .layout { display: grid; grid-template-columns: 232px minmax(0, 1fr); min-height: 100vh; }
-  aside {
-    position: sticky; top: 0; height: 100vh; padding: 26px 18px;
-    background: #0e120f; border-right: 1px solid var(--line);
-    display: flex; flex-direction: column; gap: 26px;
-  }
-  .brand { display: flex; gap: 12px; align-items: center; }
-  .brand-mark {
-    width: 44px; height: 44px; flex: none; border-radius: 11px;
-    border: 1px solid var(--line); object-fit: cover; background: #fff;
-  }
-  .brand strong { display: block; font-size: 19px; letter-spacing: -0.01em; }
-  .brand span { color: var(--muted); font-size: 13px; }
-  nav { display: grid; gap: 4px; }
-  nav a {
-    color: var(--muted); text-decoration: none; padding: 10px 12px; border-radius: 9px;
-    font-weight: 600; display: flex; align-items: center; gap: 10px;
-  }
-  nav a:focus-visible { color: var(--text); background: var(--panel-2); }
-  .side-foot { margin-top: auto; color: var(--muted); font-size: 13px; line-height: 1.5; }
-  .side-foot .ops { color: var(--lime); font-weight: 700; letter-spacing: .06em; font-size: 12px; }
-  main { padding: 30px clamp(20px, 4vw, 48px) 64px; max-width: 1180px; width: 100%; margin: 0 auto; }
-  h1 { font-size: 30px; margin: 0 0 6px; letter-spacing: -0.02em; }
-  h2 { font-size: 20px; margin: 0 0 10px; letter-spacing: -0.01em; }
-  p { line-height: 1.55; }
-  .muted { color: var(--muted); }
-  section { scroll-margin-top: 24px; margin-top: 34px; }
-  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-top: 20px; }
-  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; }
-  .card .label { color: var(--muted); font-size: 13px; font-weight: 650; letter-spacing: .04em; text-transform: uppercase; }
-  .card .big { font-size: 34px; font-weight: 800; letter-spacing: -0.02em; margin: 8px 0 4px; }
-  .card .big.lime { color: var(--lime); }
-  .card .sub { color: var(--muted); font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
-  .status { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
-  .status span {
-    background: var(--panel-2); border: 1px solid var(--line); border-radius: 999px;
-    padding: 6px 12px; font-size: 13px; color: var(--muted);
-  }
-  .status span b { color: var(--text); font-weight: 650; }
-  #message { min-height: 1.5em; font-weight: 650; color: var(--lime); margin: 16px 0 0; }
-  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; }
-  label { display: block; font-weight: 650; margin: 18px 0 6px; }
-  input[type="text"], input[type="number"] {
-    width: 100%; padding: 11px 12px; font: inherit; color: var(--text);
-    background: #0d110e; border: 1px solid var(--line); border-radius: 10px;
-  }
-  input::placeholder { color: #6d7f72; }
-  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: stretch; }
-  .row input { flex: 1 1 220px; min-width: 0; }
-  button {
-    font: inherit; font-weight: 650; padding: 10px 16px; cursor: pointer;
-    color: var(--text); background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px;
-  }
-  button.primary { background: var(--lime); border-color: var(--lime); color: var(--lime-ink); }
-  button.danger { color: var(--danger); }
-  ul { padding-left: 20px; }
-  li { margin: 8px 0; overflow-wrap: anywhere; }
-  li button { margin-left: 10px; padding: 3px 10px; font-size: 13px; }
-  code, pre { font-family: ui-monospace, Consolas, monospace; }
-  code { color: var(--lime); }
-  pre {
-    white-space: pre-wrap; overflow-wrap: anywhere; background: #070907;
-    border: 1px solid var(--line); border-radius: 10px; padding: 14px;
-    max-height: 340px; overflow: auto; color: #c9e7c4; font-size: 13px; line-height: 1.6;
-  }
-  button:focus-visible, input:focus-visible, summary:focus-visible, a:focus-visible {
-    outline: 2px solid var(--lime); outline-offset: 2px;
-  }
-  .program-list {
-    list-style: none; padding: 0; margin: 12px 0; max-height: 440px; overflow: auto;
-    border: 1px solid var(--line); border-radius: 10px; background: #0d110e;
-  }
-  .program-list li { margin: 0; padding: 11px 14px; border-bottom: 1px solid var(--line); }
-  .program-list li:last-child { border-bottom: 0; }
-  .program-list label { display: flex; gap: 12px; align-items: flex-start; margin: 0; font-weight: 400; cursor: pointer; }
-  .program-list input[type="checkbox"] { width: 19px; height: 19px; margin-top: 2px; flex: none; accent-color: var(--lime-strong); }
-  .program-name { font-weight: 650; }
-  .program-path { display: block; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
-  .badge {
-    display: inline-block; padding: 1px 8px; margin-left: 8px; border-radius: 999px;
-    border: 1px solid var(--line); color: var(--muted); font-size: 12px; font-weight: 650;
-    vertical-align: 1px; white-space: nowrap;
-  }
-  .badge.risky { color: #0b0e0c; background: var(--danger); border-color: var(--danger); }
-  .badge.helper { color: var(--muted); }
-  .group-head {
-    font-weight: 800; letter-spacing: .04em; text-transform: uppercase; font-size: 13px;
-    color: var(--lime); background: var(--panel-2);
-  }
-  .filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin-top: 6px; }
-  .filters > div { flex: 1 1 180px; min-width: 0; }
-  .filters label { margin-top: 10px; }
-  select {
-    width: 100%; padding: 11px 12px; font: inherit; color: var(--text);
-    background: #0d110e; border: 1px solid var(--line); border-radius: 10px;
-  }
-  select:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
-  .full-panel { border-color: var(--danger); }
-  .full-state { font-size: 22px; font-weight: 800; letter-spacing: -0.01em; }
-  .full-state.on { color: var(--danger); }
-  .full-state.off { color: var(--lime); }
-  details { margin: 16px 0 0; }
-  summary { cursor: pointer; font-weight: 650; padding: 6px 0; color: var(--muted); }
-  @media (hover: hover) {
-    nav a:hover { color: var(--text); background: var(--panel-2); }
-    button:hover { border-color: var(--lime-strong); }
-    button.primary:hover { background: var(--lime-strong); }
-    summary:hover { color: var(--text); }
-  }
-  @media (max-width: 820px) {
-    .layout { grid-template-columns: 1fr; }
-    aside { position: static; height: auto; padding: 18px 20px; gap: 16px; }
-    nav { display: flex; flex-wrap: wrap; }
-    .side-foot { display: none; }
-    main { padding-top: 22px; }
-  }
+:root{color-scheme:light;--ink:#0a0a0a;--paper:#fff;--lime:#a6e22e;--lime-ink:#16240a;--muted:#5c665c;--line:#e3e6e0;--danger:#d6452c;--radius:18px;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink)}
+a{color:inherit}.hero{background:var(--ink);color:#fff;padding:26px clamp(20px,5vw,64px) 56px}
+.topbar{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;max-width:1240px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:12px}.brand-mark{width:42px;height:42px;border-radius:10px;object-fit:cover;background:#fff}
+.brand strong{font-size:22px;letter-spacing:-.02em}.slogan{background:var(--lime);color:var(--lime-ink);font-weight:700;font-size:13px;padding:5px 12px;border-radius:999px}
+nav{display:flex;flex-wrap:wrap;gap:6px}nav a{color:#d8ddd4;text-decoration:none;font-weight:600;padding:9px 13px;border-radius:999px}
+.hero-grid{max-width:1240px;margin:56px auto 0;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(320px,.95fr);gap:clamp(28px,5vw,72px);align-items:start}
+h1{font-size:clamp(44px,6.4vw,84px);line-height:1.02;letter-spacing:-.035em;margin:0 0 22px;font-weight:800}
+h1 .lime{color:var(--lime)}.hero-sub{font-size:19px;line-height:1.55;color:#d8ddd4;max-width:34em;margin:0 0 28px}
+.pill{display:inline-block;background:var(--lime);color:var(--lime-ink);font-weight:800;text-decoration:none;padding:16px 30px;border-radius:999px;font-size:17px;border:0;cursor:pointer}
+.trust{display:flex;flex-wrap:wrap;gap:10px 26px;margin-top:30px;color:#d8ddd4;font-weight:600}
+.trust span::before{content:"✓ ";color:var(--lime);font-weight:800}
+.task-panel{background:#111;border:1px solid #2a2f28;border-radius:22px;padding:22px}
+.task-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;font-weight:800;font-size:18px}
+.onpc{border:1px solid #3a4236;color:#d8ddd4;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:700}
+.onpc::before{content:"● ";color:var(--lime)}
+.task{display:flex;gap:14px;align-items:center;background:#181c17;border:1px solid #262c24;border-radius:14px;padding:15px 16px;margin-top:10px}
+.task-icon{width:42px;height:42px;flex:none;border-radius:10px;background:#232a20;display:grid;place-items:center;font-size:20px}
+.task b{display:block;font-size:16px}.task small{color:#aeb8aa;line-height:1.4;overflow-wrap:anywhere}
+.task .state{margin-left:auto;flex:none;font-weight:800;font-size:13px;padding:6px 13px;border-radius:999px}
+.state.done{background:#26351a;color:var(--lime)}.state.asking{background:#3a331a;color:#f2d06b}
+.permission{border:1px solid #2a2f28;border-left:5px solid var(--lime);border-radius:14px;padding:18px;margin-top:16px;background:#141814}
+.permission .perm-label{color:var(--lime);font-weight:800;font-size:13px;letter-spacing:.02em}
+.permission h2{margin:8px 0 6px;font-size:21px;letter-spacing:-.01em}.permission p{color:#c6cec2;line-height:1.55;margin:0 0 14px}
+.full-state{font-size:20px;font-weight:800}
+.perm-banner{display:none;background:#3a1d14;border:1.5px solid #d6452c;color:#ffd9cc;font-weight:800;border-radius:14px;padding:14px 18px;margin:0 auto 22px;max-width:1240px}
+.perm-banner.show{display:block}
+.perm-confirm{display:none;border:1.5px solid #d6452c;background:#2a1712;border-radius:14px;padding:16px;margin-top:14px}
+.perm-confirm.show{display:block}
+.perm-confirm p{color:#ffd9cc}
+.perm-confirm label{display:flex;gap:10px;align-items:flex-start;color:#ffd9cc;font-weight:600;margin:0 0 14px;cursor:pointer}
+.perm-confirm input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#d6452c;margin-top:2px}.full-state.on{color:#ffb59d}.full-state.off{color:var(--lime)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}.row input{flex:1 1 220px;min-width:0}
+button{font:inherit;font-weight:700;padding:11px 18px;cursor:pointer;color:var(--ink);background:#fff;border:1.5px solid #cfd4ca;border-radius:999px}
+button.primary{background:var(--lime);border-color:var(--lime);color:var(--lime-ink)}
+button.danger{color:var(--danger);border-color:#eec4bb}
+.permission button{background:transparent;color:#fff;border-color:#454e42}.permission button.primary{background:var(--lime);color:var(--lime-ink);border-color:var(--lime)}
+.permission button.danger{color:#ffb59d;border-color:#6b3a30}
+#message{min-height:1.5em;font-weight:700;color:var(--lime);max-width:1240px;margin:22px auto 0}
+.features{max-width:1240px;margin:0 auto;padding:8px clamp(20px,5vw,64px) 10px;display:grid;grid-template-columns:repeat(3,1fr)}
+.feature{padding:34px 30px 30px 0;border-bottom:1px solid var(--line)}
+.feature+.feature{border-left:1px solid var(--line);padding-left:30px}
+.feature .num{color:#7db81f;font-size:34px;font-weight:800;letter-spacing:-.02em}
+.feature h2{font-size:27px;letter-spacing:-.02em;margin:14px 0 10px}.feature p{color:var(--muted);line-height:1.55;margin:0 0 16px}
+.feature a{font-weight:800;text-decoration:none}.feature a::after{content:" →";color:#7db81f}
+main{max-width:1240px;margin:0 auto;padding:10px clamp(20px,5vw,64px) 72px}
+section{scroll-margin-top:24px;margin-top:40px}
+section>h2,.panel h2{font-size:26px;letter-spacing:-.02em;margin:0 0 10px}
+.panel{border:1.5px solid var(--line);border-radius:var(--radius);padding:26px;background:#fff}
+.muted{color:var(--muted);line-height:1.55}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:18px}
+.card{border:1.5px solid var(--line);border-radius:var(--radius);padding:20px}
+.card .label{color:var(--muted);font-size:14px;font-weight:700}
+.card .big{font-size:36px;font-weight:800;letter-spacing:-.02em;margin:8px 0 4px}.card .big.lime{color:#6fa812}
+.card .sub{color:var(--muted);font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+.status{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.status span{border:1.5px solid var(--line);border-radius:999px;padding:6px 13px;font-size:13px;color:var(--muted)}
+.status span b{color:var(--ink)}
+label{display:block;font-weight:700;margin:18px 0 6px}
+input[type=text],input[type=number],select{width:100%;padding:12px 14px;font:inherit;color:var(--ink);background:#fff;border:1.5px solid #cfd4ca;border-radius:12px}
+ul{padding-left:20px}li{margin:8px 0;overflow-wrap:anywhere}li button{margin-left:10px;padding:3px 12px;font-size:13px}
+code,pre{font-family:ui-monospace,Consolas,monospace}code{color:#4c7a08;font-weight:700}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--ink);border-radius:14px;padding:16px;max-height:340px;overflow:auto;color:#cdeeb4;font-size:13px;line-height:1.6}
+.program-list{list-style:none;padding:0;margin:14px 0;max-height:460px;overflow:auto;border:1.5px solid var(--line);border-radius:14px}
+.program-list li{margin:0;padding:12px 16px;border-bottom:1px solid var(--line)}.program-list li:last-child{border-bottom:0}
+.program-list label{display:flex;gap:12px;align-items:flex-start;margin:0;font-weight:400;cursor:pointer}
+.program-list input[type=checkbox]{width:20px;height:20px;margin-top:2px;flex:none;accent-color:#7db81f}
+.program-name{font-weight:700}.program-path{display:block;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+.badge{display:inline-block;padding:1px 9px;margin-left:8px;border-radius:999px;border:1px solid var(--line);color:var(--muted);font-size:12px;font-weight:700;vertical-align:1px;white-space:nowrap}
+.badge.risky{color:#fff;background:var(--danger);border-color:var(--danger)}
+.group-head{font-weight:800;text-transform:uppercase;font-size:13px;letter-spacing:.04em;color:#4c7a08;background:#f4f8ec}
+.filters{display:flex;flex-wrap:wrap;gap:12px;align-items:end}.filters>div{flex:1 1 180px;min-width:0}
+details{margin:18px 0 0}summary{cursor:pointer;font-weight:700;padding:6px 0;color:var(--muted)}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+footer{max-width:1240px;margin:0 auto;padding:0 clamp(20px,5vw,64px) 40px;color:var(--muted);font-size:14px;display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between}
+@media(hover:hover){nav a:hover{background:#1d211c;color:#fff}button:hover{border-color:#7db81f}button.primary:hover{background:#96d425}.pill:hover{background:#96d425}}
+@media(max-width:900px){.hero-grid{grid-template-columns:1fr}.features{grid-template-columns:1fr}.feature+.feature{border-left:0;padding-left:0}.feature{padding-right:0}}
 </style>
 </head>
 <body>
-<div class="layout">
-<aside>
-  <div class="brand">
-    <img class="brand-mark" src="data:image/png;base64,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" alt="Logo LocalHands">
-    <div><strong>LocalHands</strong><span>Your Muse Partner</span></div>
+<header class="hero">
+  <div class="perm-banner" id="permBanner" role="alert">FULL AKSES PERMANEN AKTIF. Pagar folder dan program hilang sampai kamu matikan manual di kartu Permission needed. Path sensitif dan shell host tetap diblokir.</div>
+  <div class="topbar">
+    <div class="brand"><img class="brand-mark" src="data:image/png;base64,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" alt="Logo LocalHands"><strong>LocalHands</strong><span class="slogan">Your Muse Partner</span></div>
+    <nav aria-label="Bagian Settings">
+      <a href="#folder">Files</a><a href="#program">Programs</a><a href="#pengaturan">Browser</a><a href="#log">Log</a>
+    </nav>
   </div>
-  <nav aria-label="Bagian Settings">
-    <a href="#status-section">Status</a>
-    <a href="#folder">Folder Izin</a>
-    <a href="#program">Program</a>
-    <a href="#full-akses">Full Akses</a>
-    <a href="#log">Log Aktivitas</a>
-    <a href="#pengaturan">Pengaturan</a>
-  </nav>
-  <div class="side-foot">
-    <div class="ops">OPS MODE</div>
-    Agent jalan tersembunyi di background, tanpa jendela konsol. Menutup halaman ini tidak mematikan agent.
+  <div class="hero-grid">
+    <div>
+      <h1>Stop clicking.<br>Start <span class="lime">delegating.</span></h1>
+      <p class="hero-sub">Your Muse thinks. LocalHands does. Files opened, programs launched, Chrome driven — right on your laptop, only when you say go.</p>
+      <a class="pill" href="#program">Give Muse hands →</a>
+      <div class="trust"><span>Local first</span><span>You approve</span><span>Nothing leaves your PC</span></div>
+    </div>
+    <div class="task-panel" aria-label="Status LocalHands">
+      <div class="task-head"><span>● Muse + LocalHands</span><span class="onpc" id="heroAgentState">On your PC</span></div>
+      <div class="task"><div class="task-icon" aria-hidden="true">🗂</div><div><b>Files</b><small id="taskFilesDesc">Memuat…</small></div><span class="state asking" id="taskFiles">…</span></div>
+      <div class="task"><div class="task-icon" aria-hidden="true">▦</div><div><b>Programs</b><small id="taskProgramsDesc">Memuat…</small></div><span class="state asking" id="taskPrograms">…</span></div>
+      <div class="task"><div class="task-icon" aria-hidden="true">◎</div><div><b>Browser</b><small id="taskBrowserDesc">Memuat…</small></div><span class="state asking" id="taskBrowser">…</span></div>
+      <div class="permission" id="full-akses">
+        <div class="perm-label">● Permission needed</div>
+        <h2>Full Akses</h2>
+        <p>Selama aktif, Muse bisa memakai folder dan program .exe mana pun di laptop ini, tanpa tick. Path sensitif dan shell host tetap diblokir. Hanya bisa dinyalakan dari halaman lokal ini. Sementara mati sendiri saat waktunya habis; permanen tetap nyala melewati restart sampai kamu matikan manual. Semua tercatat berpenanda FULL / FULL-PERMANEN.</p>
+        <p class="full-state off" id="fullAccessState">MATI</p>
+        <p id="fullAccessDetail">Akses normal: hanya folder izin dan program yang di-tick.</p>
+        <div class="row">
+          <button id="fullAccess30" class="primary" type="button">Allow 30 menit</button>
+          <button id="fullAccess60" type="button">Allow 1 jam</button>
+          <button id="fullAccessPermanent" class="danger" type="button">Permanen</button>
+          <button id="fullAccessStop" class="danger" type="button">Not now — matikan</button>
+        </div>
+        <div class="perm-confirm" id="permConfirm">
+          <p><strong>Peringatan:</strong> Full Akses Permanen menghilangkan pagar folder izin dan tick program terus-menerus, termasuk setelah laptop/agent restart, sampai kamu matikan manual. Path sensitif dan shell host tetap diblokir, dan semua aksi tercatat berpenanda FULL-PERMANEN.</p>
+          <label><input type="checkbox" id="permUnderstand"> Saya paham pagar folder dan program hilang terus sampai saya matikan manual.</label>
+          <div class="row">
+            <button id="permConfirmYes" class="danger" type="button" disabled>Ya, nyalakan permanen</button>
+            <button id="permConfirmCancel" type="button">Batal</button>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
-</aside>
+  <p id="message" role="status"></p>
+</header>
+
+<div class="features">
+  <div class="feature"><div class="num">01</div><h2>Your files, fetched.</h2><p>Tell Muse what you need. LocalHands finds it, opens it, puts it right there — only inside folders you allow.</p><a href="#folder">Atur folder izin</a></div>
+  <div class="feature"><div class="num">02</div><h2>Your apps, launched.</h2><p>Tick the programs Muse may run. Unticked apps stay untouched, risky ones are labelled.</p><a href="#program">Pilih program</a></div>
+  <div class="feature"><div class="num">03</div><h2>Your Chrome, driven.</h2><p>Tabs opened, forms filled, buttons clicked in your daily Chrome — with your OK.</p><a href="#pengaturan">Hubungkan Chrome</a></div>
+</div>
+
 <main>
-  <section id="status-section" style="margin-top:0">
-    <h1>Status LocalHands</h1>
-    <p class="muted">Settings lokal, hanya untuk laptop ini. Jangan kirim API key lewat chat.</p>
+  <section id="status-section">
+    <h2>Status agent</h2>
+    <p class="muted">Settings lokal, hanya untuk laptop ini. Jangan kirim API key lewat chat. Menutup halaman ini tidak mematikan agent.</p>
     <div class="cards">
-      <div class="card">
-        <div class="label">Status Agent</div>
-        <div class="big lime" id="cardAgent">…</div>
-        <div class="sub" id="cardAgentSub">Memuat status…</div>
-      </div>
-      <div class="card">
-        <div class="label">Folder Izin</div>
-        <div class="big" id="cardFolders">…</div>
-        <div class="sub" id="cardFoldersSub">Memuat…</div>
-      </div>
-      <div class="card">
-        <div class="label">Program Diizinkan</div>
-        <div class="big" id="cardPrograms">…</div>
-        <div class="sub" id="cardProgramsSub">Memuat…</div>
-      </div>
+      <div class="card"><div class="label">Status Agent</div><div class="big lime" id="cardAgent">…</div><div class="sub" id="cardAgentSub">Memuat status…</div></div>
+      <div class="card"><div class="label">Folder Izin</div><div class="big" id="cardFolders">…</div><div class="sub" id="cardFoldersSub">Memuat…</div></div>
+      <div class="card"><div class="label">Program Diizinkan</div><div class="big" id="cardPrograms">…</div><div class="sub" id="cardProgramsSub">Memuat…</div></div>
     </div>
     <div class="status" id="status">Memuat status…</div>
-    <p id="message" role="status"></p>
   </section>
 
-  <section id="folder">
-    <div class="panel">
-      <h2>Folder yang boleh diakses</h2>
-      <p class="muted">Tambahkan folder satu per satu. Kalau daftar kosong, akses file mati.</p>
-      <label for="rootPath">Path folder</label>
-      <div class="row">
-        <input id="rootPath" type="text" placeholder="Contoh: D:\Kerja\Gue Hotelier" autocomplete="off">
-        <button id="addRoot" type="button">Tambah folder</button>
-      </div>
-      <ul id="roots"></ul>
+  <section id="folder"><div class="panel">
+    <h2>01 · Folder yang boleh diakses</h2>
+    <p class="muted">Tambahkan folder satu per satu. Kalau daftar kosong, akses file mati.</p>
+    <label for="rootPath">Path folder</label>
+    <div class="row"><input id="rootPath" type="text" placeholder="Contoh: D:\Kerja\Gue Hotelier" autocomplete="off"><button id="addRoot" type="button">Tambah folder</button></div>
+    <ul id="roots"></ul>
+  </div></section>
+
+  <section id="program"><div class="panel">
+    <h2>02 · Program yang boleh dijalankan</h2>
+    <p class="muted">Daftar program terpasang di laptop ini, hasil pindaian lokal. <strong>Tick</strong> yang boleh dijalankan Muse, lalu tekan <strong>Simpan program izin</strong>. Yang tidak di-tick tidak bisa dijalankan.</p>
+    <div class="row"><button id="scanPrograms" type="button">Pindai ulang program terpasang</button><button id="savePrograms" class="primary" type="button">Simpan program izin</button></div>
+    <p id="programSummary" class="muted">Memindai program terpasang…</p>
+    <div class="filters">
+      <div><label for="programSearch">Cari program</label><input id="programSearch" type="text" placeholder="Contoh: Unreal" autocomplete="off"></div>
+      <div><label for="programSource">Sumber pindaian</label><select id="programSource"><option value="">Semua sumber</option></select></div>
+      <div><label for="programTicked">Status tick</label><select id="programTicked"><option value="">Semua</option><option value="ticked">Sudah di-tick</option><option value="unticked">Belum di-tick</option></select></div>
     </div>
-  </section>
+    <ul id="discoveredPrograms" class="program-list"></ul>
+    <p class="muted">Program izin yang tersimpan sekarang:</p>
+    <ul id="allowedPrograms"></ul>
+    <details><summary>Tambah manual (cadangan, kalau program tidak muncul di daftar)</summary>
+      <label for="manualProgramName">Nama program</label>
+      <input id="manualProgramName" type="text" placeholder="Contoh: Unreal Editor" autocomplete="off">
+      <label for="manualProgramPath">Path file .exe</label>
+      <div class="row"><input id="manualProgramPath" type="text" placeholder="Contoh: C:\Program Files\Epic Games\UE_5.4\Engine\Binaries\Win64\UnrealEditor.exe" autocomplete="off"><button id="browseProgram" type="button">Browse file .exe</button><button id="addManualProgram" type="button">Tambah dan simpan</button></div>
+    </details>
+  </div></section>
 
-  <section id="program">
-    <div class="panel">
-      <h2>Program yang boleh dijalankan</h2>
-      <p class="muted">Ini daftar program terpasang di laptop ini, hasil pindaian lokal. <strong>Tick</strong> program yang boleh dijalankan Kakam, lalu tekan <strong>Simpan program izin</strong>. Yang tidak di-tick tidak bisa dijalankan. Kalau tidak ada yang di-tick, Kakam tidak bisa menjalankan program apa pun.</p>
-      <div class="row">
-        <button id="scanPrograms" type="button">Pindai ulang program terpasang</button>
-        <button id="savePrograms" class="primary" type="button">Simpan program izin</button>
-      </div>
-      <p id="programSummary" class="muted">Memindai program terpasang…</p>
-      <div class="filters">
-        <div>
-          <label for="programSearch">Cari program</label>
-          <input id="programSearch" type="text" placeholder="Contoh: Unreal" autocomplete="off">
-        </div>
-        <div>
-          <label for="programSource">Sumber pindaian</label>
-          <select id="programSource"><option value="">Semua sumber</option></select>
-        </div>
-        <div>
-          <label for="programTicked">Status tick</label>
-          <select id="programTicked">
-            <option value="">Semua</option>
-            <option value="ticked">Sudah di-tick</option>
-            <option value="unticked">Belum di-tick</option>
-          </select>
-        </div>
-      </div>
-      <ul id="discoveredPrograms" class="program-list"></ul>
-      <p class="muted">Program izin yang tersimpan sekarang:</p>
-      <ul id="allowedPrograms"></ul>
-      <details>
-        <summary>Tambah manual (cadangan, kalau program tidak muncul di daftar)</summary>
-        <label for="manualProgramName">Nama program</label>
-        <input id="manualProgramName" type="text" placeholder="Contoh: Unreal Editor" autocomplete="off">
-        <label for="manualProgramPath">Path file .exe</label>
-        <div class="row">
-          <input id="manualProgramPath" type="text" placeholder="Contoh: C:\Program Files\Epic Games\UE_5.4\Engine\Binaries\Win64\UnrealEditor.exe" autocomplete="off">
-          <button id="browseProgram" type="button">Browse file .exe</button>
-          <button id="addManualProgram" type="button">Tambah dan simpan</button>
-        </div>
-      </details>
-    </div>
-  </section>
+  <section id="pengaturan"><div class="panel">
+    <h2>03 · Chrome harian</h2>
+    <p class="muted">Di Chrome buka <code>chrome://inspect/#remote-debugging</code>, aktifkan remote debugging, lalu tekan tombol ini dan klik <strong>Allow</strong> pada dialog Chrome.</p>
+    <div class="row"><button id="connectChrome" class="primary" type="button">Hubungkan Chrome harian</button><button id="disconnectChrome" type="button">Putuskan kontrol Chrome</button></div>
+    <h2 style="margin-top:38px">Agent</h2>
+    <label for="maxDownload">Batas download per file (MB)</label>
+    <div class="row"><input id="maxDownload" type="number" min="1" max="1024" step="1"><button id="saveLimit" type="button">Simpan batas</button></div>
+    <p id="autostartText" class="muted"></p>
+    <div class="row"><button id="enableAutostart" type="button">Aktifkan autostart</button><button id="disableAutostart" type="button">Matikan autostart</button><button id="pause" type="button">Pause agent</button><button id="resume" type="button">Resume agent</button></div>
+    <h2 style="margin-top:38px">API key Muse</h2>
+    <p class="muted">API key hanya ditampilkan di laptop ini untuk dimasukkan ke halaman koneksi aman Muse.</p>
+    <div class="row"><button id="revealKey" type="button">Tampilkan API key</button><button id="rotateKey" class="danger" type="button">Rotasi API key</button></div>
+    <pre id="apiKey" hidden></pre>
+  </div></section>
 
-  <section id="full-akses">
-    <div class="panel full-panel">
-      <h2>Full Akses sementara</h2>
-      <p class="muted">Selama Full Akses aktif, Kakam bisa memakai folder mana pun dan menjalankan program .exe mana pun di laptop ini, tanpa tick. Path sensitif (.ssh, .env, profil Chrome, folder config agent) dan shell host (cmd, PowerShell, dan sejenisnya) tetap diblokir. Full Akses hanya bisa dinyalakan dari halaman Settings lokal ini, mati sendiri saat waktunya habis, dan tidak pernah menyala lagi setelah agent restart. Setiap aktivitas selama Full Akses tercatat berpenanda FULL di audit.</p>
-      <p class="full-state off" id="fullAccessState">MATI</p>
-      <p class="muted" id="fullAccessDetail">Akses normal: hanya folder izin dan program yang di-tick.</p>
-      <div class="row">
-        <button id="fullAccess30" type="button">Nyalakan 30 menit</button>
-        <button id="fullAccess60" type="button">Nyalakan 1 jam</button>
-        <button id="fullAccessStop" class="danger" type="button">Matikan sekarang</button>
-      </div>
-    </div>
-  </section>
-
-  <section id="pengaturan">
-    <div class="panel">
-      <h2>Chrome harian</h2>
-      <p class="muted">Di Chrome buka <code>chrome://inspect/#remote-debugging</code>, aktifkan remote debugging, lalu tekan tombol ini dan klik <strong>Allow</strong> pada dialog Chrome.</p>
-      <div class="row">
-        <button id="connectChrome" type="button">Hubungkan Chrome harian</button>
-        <button id="disconnectChrome" type="button">Putuskan kontrol Chrome</button>
-      </div>
-
-      <h2 style="margin-top:34px">Agent</h2>
-      <label for="maxDownload">Batas download per file (MB)</label>
-      <div class="row">
-        <input id="maxDownload" type="number" min="1" max="1024" step="1">
-        <button id="saveLimit" type="button">Simpan batas</button>
-      </div>
-      <p id="autostartText" class="muted"></p>
-      <div class="row">
-        <button id="enableAutostart" type="button">Aktifkan autostart</button>
-        <button id="disableAutostart" type="button">Matikan autostart</button>
-        <button id="pause" type="button">Pause agent</button>
-        <button id="resume" type="button">Resume agent</button>
-      </div>
-
-      <h2 style="margin-top:34px">API key Muse</h2>
-      <p class="muted">API key hanya ditampilkan di laptop ini untuk dimasukkan ke halaman koneksi aman Muse.</p>
-      <div class="row">
-        <button id="revealKey" type="button">Tampilkan API key</button>
-        <button id="rotateKey" class="danger" type="button">Rotasi API key</button>
-      </div>
-      <pre id="apiKey" hidden></pre>
-    </div>
-  </section>
-
-  <section id="log">
-    <div class="panel">
-      <h2>Log Aktivitas</h2>
-      <p class="muted">Audit terakhir agent di laptop ini.</p>
-      <button id="loadAudit" type="button">Muat audit</button>
-      <pre id="audit">Belum dimuat.</pre>
-    </div>
-  </section>
+  <section id="log"><div class="panel">
+    <h2>Log Aktivitas</h2>
+    <p class="muted">Audit terakhir agent di laptop ini.</p>
+    <button id="loadAudit" type="button">Muat audit</button>
+    <pre id="audit">Belum dimuat.</pre>
+  </div></section>
 </main>
-</div>
+<footer><span>LocalHands — Your Muse Partner · Windows</span><span>Runs locally · You stay in control</span></footer>
+
 <script>
 const params = new URLSearchParams(location.search);
 let token = params.get('token') || sessionStorage.getItem('localhandsSettingsToken') || '';
@@ -305,20 +216,27 @@ let settings = null;
 let discovered = [];
 let scanned = false;
 let fullRemaining = 0;
+let fullPermanent = false;
 let fullTimer = null;
 function renderFullAccess() {
-  const on = fullRemaining > 0;
+  const on = fullPermanent || fullRemaining > 0;
   const state = $('fullAccessState');
-  state.textContent = on ? 'AKTIF — sisa ' + Math.floor(fullRemaining / 60) + ' menit ' + (fullRemaining % 60) + ' detik' : 'MATI';
+  state.textContent = fullPermanent
+    ? 'PERMANEN AKTIF sampai dimatikan manual'
+    : (fullRemaining > 0 ? 'AKTIF — sisa ' + Math.floor(fullRemaining / 60) + ' menit ' + (fullRemaining % 60) + ' detik' : 'MATI');
   state.classList.toggle('on', on);
   state.classList.toggle('off', !on);
-  $('fullAccessDetail').textContent = on
-    ? 'Kakam sedang punya akses folder dan program bebas (path sensitif dan shell host tetap diblokir). Matikan sekarang bila sudah selesai.'
-    : 'Akses normal: hanya folder izin dan program yang di-tick.';
-  $('fullAccessStop').disabled = !on;
+  $('fullAccessDetail').textContent = fullPermanent
+    ? 'Pagar folder dan program hilang terus, termasuk setelah restart (path sensitif dan shell host tetap diblokir). Tekan Not now — matikan untuk kembali normal.'
+    : (fullRemaining > 0
+      ? 'Muse sedang punya akses folder dan program bebas (path sensitif dan shell host tetap diblokir). Matikan sekarang bila sudah selesai.'
+      : 'Akses normal: hanya folder izin dan program yang di-tick.');
+  $('permBanner').classList.toggle('show', fullPermanent);
+  $('fullAccessPermanent').disabled = fullPermanent;
 }
-function syncFullAccess(seconds) {
+function syncFullAccess(seconds, permanent) {
   fullRemaining = Math.max(0, Number(seconds) || 0);
+  fullPermanent = !!permanent;
   renderFullAccess();
   if (fullTimer) clearInterval(fullTimer);
   if (fullRemaining > 0) {
@@ -338,7 +256,7 @@ async function setFullAccess(minutes) {
   const warning = 'Nyalakan Full Akses ' + minutes + ' menit? Selama aktif Kakam bisa memakai folder dan program .exe mana pun di laptop ini.';
   if (!confirm(warning)) return;
   const data = await api('/api/settings/full-access', { method: 'POST', body: JSON.stringify({ minutes }) });
-  syncFullAccess(data.fullAccessSecondsRemaining);
+  syncFullAccess(data.fullAccessSecondsRemaining, data.fullAccessPermanent);
   say('Full Akses aktif ' + minutes + ' menit. Ingat matikan bila selesai lebih cepat.');
 }
 async function api(path, options = {}) {
@@ -369,6 +287,20 @@ function renderCards() {
   $('cardProgramsSub').textContent = settings.allowedPrograms.length
     ? 'Hanya program yang di-tick yang bisa dijalankan.'
     : 'Belum ada. Kakam tidak bisa menjalankan program apa pun.';
+  const task = (id, done, desc) => {
+    const el = $(id);
+    el.textContent = done ? 'Done' : 'Asking';
+    el.classList.toggle('done', done);
+    el.classList.toggle('asking', !done);
+    $(id + 'Desc').textContent = desc;
+  };
+  task('taskFiles', settings.allowedRoots.length > 0,
+    settings.allowedRoots.length ? settings.allowedRoots.join('  ·  ') : 'Belum ada folder izin. Tambahkan di bawah.');
+  task('taskPrograms', settings.allowedPrograms.length > 0,
+    settings.allowedPrograms.length ? settings.allowedPrograms.length + ' program di-tick, siap dijalankan.' : 'Belum ada program di-tick.');
+  task('taskBrowser', !!settings.chromeConnected,
+    settings.chromeConnected ? 'Chrome harian terhubung.' : 'Chrome belum terhubung. Hubungkan di Pengaturan.');
+  $('heroAgentState').textContent = settings.paused ? 'Paused' : 'On your PC';
 }
 async function load() {
   settings = await api('/api/settings');
@@ -381,7 +313,7 @@ async function load() {
     ['Chrome harian', settings.chromeConnected ? 'TERHUBUNG' : 'BELUM TERHUBUNG'],
     ['Autostart', settings.autostart ? 'AKTIF' : 'MATI'],
     ['Alamat lokal', settings.localAddr || '-'],
-    ['Full Akses', settings.fullAccess ? 'AKTIF' : 'MATI']
+    ['Full Akses', settings.fullAccessPermanent ? 'PERMANEN' : (settings.fullAccess ? 'AKTIF' : 'MATI')]
   ];
   for (const [k, v] of items) {
     const span = document.createElement('span');
@@ -412,7 +344,7 @@ async function load() {
     li.appendChild(btn);
     list.appendChild(li);
   });
-  syncFullAccess(settings.fullAccessSecondsRemaining);
+  syncFullAccess(settings.fullAccessSecondsRemaining, settings.fullAccessPermanent);
   renderCards();
   renderPrograms();
 }
@@ -590,10 +522,27 @@ $('browseProgram').onclick = async () => {
 };
 $('fullAccess30').onclick = async () => { try { await setFullAccess(30); } catch (e) { say(e.message); } };
 $('fullAccess60').onclick = async () => { try { await setFullAccess(60); } catch (e) { say(e.message); } };
+$('fullAccessPermanent').onclick = () => {
+  $('permUnderstand').checked = false;
+  $('permConfirmYes').disabled = true;
+  $('permConfirm').classList.add('show');
+  $('permUnderstand').focus();
+};
+$('permUnderstand').onchange = () => { $('permConfirmYes').disabled = !$('permUnderstand').checked; };
+$('permConfirmCancel').onclick = () => { $('permConfirm').classList.remove('show'); };
+$('permConfirmYes').onclick = async () => {
+  if (!confirm('Yakin terakhir: nyalakan Full Akses Permanen? Pagar folder dan program hilang terus sampai kamu matikan manual.')) return;
+  try {
+    const data = await api('/api/settings/full-access/permanent', { method: 'POST', body: JSON.stringify({ confirm: true }) });
+    $('permConfirm').classList.remove('show');
+    syncFullAccess(data.fullAccessSecondsRemaining, data.fullAccessPermanent);
+    say('Full Akses Permanen AKTIF. Matikan manual di kartu Permission needed bila mau kembali normal.');
+  } catch (e) { say(e.message); }
+};
 $('fullAccessStop').onclick = async () => {
   try {
     const data = await api('/api/settings/full-access/stop', { method: 'POST', body: '{}' });
-    syncFullAccess(data.fullAccessSecondsRemaining);
+    syncFullAccess(data.fullAccessSecondsRemaining, data.fullAccessPermanent);
     say('Full Akses dimatikan. Akses kembali normal.');
   } catch (e) { say(e.message); }
 };

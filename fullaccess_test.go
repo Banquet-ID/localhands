@@ -177,3 +177,94 @@ func TestFullAccessProgramRunAndHealthAndAudit(t *testing.T) {
 		t.Fatalf("audit missing FULL marker:\n%s", audit)
 	}
 }
+
+func TestFullAccessPermanentLocalOnlyPersistAndStop(t *testing.T) {
+	a, root := testAgent(t)
+	confirm := []byte(`{"confirm":true}`)
+
+	// Remote/API routes cannot enable permanent mode.
+	for _, target := range []string{"/api/full-access/permanent", "/api/settings/full-access/permanent"} {
+		rec := request(a, http.MethodPost, target, confirm, true)
+		if a.fullAccessPermanent() {
+			t.Fatalf("API request to %s enabled permanent (status %d)", target, rec.Code)
+		}
+	}
+	// No Settings token / proxied: rejected.
+	rec := settingsRequest(a, http.MethodPost, "/api/settings/full-access/permanent", confirm, false)
+	if rec.Code != http.StatusUnauthorized || a.fullAccessPermanent() {
+		t.Fatalf("no-token status=%d permanent=%v", rec.Code, a.fullAccessPermanent())
+	}
+	req := httptest.NewRequest(http.MethodPost, "/api/settings/full-access/permanent", bytes.NewReader(confirm))
+	req.RemoteAddr = "127.0.0.1:12345"
+	req.Header.Set("X-Settings-Token", a.settingsToken)
+	req.Header.Set("Tailscale-User-Login", "someone@example.com")
+	rec2 := httptest.NewRecorder()
+	a.routes().ServeHTTP(rec2, req)
+	if rec2.Code != http.StatusForbidden || a.fullAccessPermanent() {
+		t.Fatalf("proxied status=%d permanent=%v", rec2.Code, a.fullAccessPermanent())
+	}
+	// PUT smuggling is ignored.
+	put, _ := json.Marshal(map[string]any{
+		"allowedRoots": []string{}, "allowedPrograms": []any{},
+		"maxDownloadBytes": 25 * 1024 * 1024, "fullAccessPermanent": true,
+	})
+	rec = settingsRequest(a, http.MethodPut, "/api/settings", put, true)
+	if rec.Code != http.StatusOK || a.fullAccessPermanent() {
+		t.Fatalf("put smuggle status=%d permanent=%v", rec.Code, a.fullAccessPermanent())
+	}
+	// Explicit confirm required.
+	rec = settingsRequest(a, http.MethodPost, "/api/settings/full-access/permanent", []byte(`{}`), true)
+	if rec.Code != http.StatusBadRequest || a.fullAccessPermanent() {
+		t.Fatalf("no-confirm status=%d permanent=%v", rec.Code, a.fullAccessPermanent())
+	}
+	// Legit local enable: active, health + audit marker, sensitive blocked.
+	rec = settingsRequest(a, http.MethodPost, "/api/settings/full-access/permanent", confirm, true)
+	if rec.Code != http.StatusOK || !a.fullAccessPermanent() || !a.fullAccessActive() {
+		t.Fatalf("enable status=%d body=%s", rec.Code, rec.Body.String())
+	}
+	rec = request(a, http.MethodGet, "/api/health", nil, true)
+	var health map[string]any
+	if err := json.Unmarshal(rec.Body.Bytes(), &health); err != nil {
+		t.Fatal(err)
+	}
+	if health["fullAccess"] != true || health["fullAccessPermanent"] != true || health["fullAccessMode"] != "permanent" {
+		t.Fatalf("health=%v", health)
+	}
+	ssh := filepath.Join(root, ".ssh", "id_ed25519")
+	if _, err := a.resolveAllowedPath(ssh, false); err == nil {
+		t.Fatal("sensitive path allowed during FULL-PERMANEN")
+	}
+	shell := fakeExe(t, root, "cmd.exe", "#!/bin/sh\nexit 0\n")
+	payload, _ := json.Marshal(map[string]any{"program": shell})
+	rec = request(a, http.MethodPost, "/api/programs/run", payload, true)
+	if rec.Code != http.StatusForbidden {
+		t.Fatalf("shell host during FULL-PERMANEN status=%d", rec.Code)
+	}
+	audit, err := os.ReadFile(a.auditPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(audit), `"mode":"FULL-PERMANEN"`) {
+		t.Fatalf("audit missing FULL-PERMANEN marker:\n%s", audit)
+	}
+	// Persists across restart (same config dir).
+	restarted, err := newAgent(a.configDir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !restarted.fullAccessPermanent() || !restarted.fullAccessActive() {
+		t.Fatal("permanent mode did not survive restart")
+	}
+	// Stop clears it and persists off.
+	rec = settingsRequest(restarted, http.MethodPost, "/api/settings/full-access/stop", []byte(`{}`), true)
+	if rec.Code != http.StatusOK || restarted.fullAccessPermanent() || restarted.fullAccessActive() {
+		t.Fatalf("stop status=%d body=%s", rec.Code, rec.Body.String())
+	}
+	again, err := newAgent(a.configDir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if again.fullAccessPermanent() {
+		t.Fatal("permanent mode still on after stop+restart")
+	}
+}

@@ -13,7 +13,7 @@ AI assistant yang berjalan di cloud tidak bisa menyentuh file, program, dan brow
 - **Your files, fetched.** List, baca, download, upload, dan buka file di folder yang Anda izinkan di Settings.
 - **Your apps, launched.** Agent memindai program terpasang dari banyak sumber (registry, Start Menu, Desktop, taskbar, App Paths, Program Files, AppData, WindowsApps, PATH, proses berjalan); Anda men-tick yang boleh dijalankan. Yang tidak di-tick tidak bisa dijalankan.
 - **Your Chrome, driven.** Buka tab, navigasi, klik, ketik, snapshot teks halaman, dan screenshot di Chrome harian Anda lewat remote debugging resmi Chrome.
-- **Full Akses sementara.** Untuk kebutuhan sesaat, pemilik bisa menyalakan akses bebas folder+program 30 menit atau 1 jam — hanya dari Settings lokal, mati sendiri, tercatat di audit log.
+- **Full Akses.** Pemilik bisa menyalakan akses bebas folder+program 30 menit, 1 jam, atau permanen — hanya dari Settings lokal, tercatat di audit log. Permanen butuh konfirmasi dua langkah dan tetap nyala melewati restart sampai dimatikan manual.
 - **Audit log lokal** untuk setiap aksi, tanpa isi file/API key.
 - **Background tanpa konsol.** Binary GUI Windows; double-click membuka Settings, agent jalan tersembunyi, autostart opsional.
 
@@ -30,7 +30,7 @@ Agent hanya bind loopback. Akses jarak jauh hanya lewat Tailscale Serve HTTPS pa
 
 ## Cara pakai
 
-1. Build atau ambil `LocalHands-0.2.2.exe`, jalankan (double-click). Halaman Settings terbuka.
+1. Build atau ambil `LocalHands-0.2.4.exe`, jalankan (double-click). Halaman Settings terbuka.
 2. Pilih folder yang boleh diakses Muse. Kosong = akses file mati.
 3. Tick program yang boleh dijalankan, lalu simpan. Kosong = tidak ada program yang bisa dijalankan.
 4. Pasang Tailscale di laptop dan di sisi Muse, lalu `tailscale serve` ke alamat lokal yang tampil di Settings.
@@ -59,7 +59,7 @@ Belum dipilih pemilik proyek — keputusan pending. Sampai lisensi ditambahkan, 
 - Browser adalah Chrome harian pemilik.
 - Download file dari folder izin berjalan otomatis atas perintah pemilik, tanpa popup setiap file.
 - Program yang boleh dijalankan dipilih pemilik sendiri di Settings lokal: agent memindai program terpasang dari banyak sumber (registry Uninstall, Start Menu, Desktop user/public/OneDrive, taskbar pinned, App Paths registry, scan exe terbatas Program Files/Program Files (x86)/%LOCALAPPDATA%\Programs level 1-2 dengan heuristik exe utama + batas waktu/jumlah, alias WindowsApps, PATH di luar folder sistem Windows, dan proses yang sedang berjalan), pemilik men-tick yang diizinkan lalu menyimpan. Hasil pindaian menampilkan sumbernya, bisa dicari dan difilter per sumber/status tick, uninstaller/updater/helper masuk kelompok "Lainnya/Helper" (tidak dibuang), dan interpreter/installer (Python, Node, msiexec, dll) berlabel BERISIKO dengan konfirmasi khusus sebelum tick. Yang tidak di-tick tidak bisa dijalankan. Daftar kosong berarti tidak ada program yang bisa dijalankan. Tambah manual + tombol Browse file .exe adalah cadangan bila program tetap tidak muncul.
-- Full Akses sementara: pemilik bisa menyalakan akses bebas folder+program selama 30 menit atau 1 jam, hanya dari Settings lokal, dengan hitung mundur dan tombol matikan sekarang. Mati sendiri saat waktu habis, tidak persisten setelah restart, dan tidak bisa dinyalakan lewat API remote (tidak ada route API untuk itu). Selama aktif, audit berpenanda FULL dan health menampilkan statusnya. Path sensitif dan shell host tetap diblokir bahkan selama Full Akses.
+- Full Akses: pemilik bisa menyalakan akses bebas folder+program selama 30 menit atau 1 jam (sementara, mati sendiri, tidak persisten), atau permanen (v0.2.4: konfirmasi dua langkah di Settings lokal, persisten melewati restart sampai dimatikan manual, banner peringatan tampil selama aktif). Keduanya hanya dari Settings lokal dan tidak bisa dinyalakan lewat API remote (tidak ada route API untuk itu). Selama aktif, audit berpenanda FULL / FULL-PERMANEN dan health menampilkan `fullAccess`/`fullAccessPermanent`/`fullAccessMode`. Path sensitif dan shell host tetap diblokir bahkan selama Full Akses. Default mati.
 - Config lama tetap jalan setelah rebrand: folder config `%APPDATA%\KakamLaptopAgent` dipertahankan apa adanya (folder izin, program ter-tick, dan API key DPAPI tidak berubah), nama value autostart registry dan mutex single-instance juga dipertahankan supaya tidak dobel.
 
 ## Keamanan
@@ -70,7 +70,7 @@ Belum dipilih pemilik proyek — keputusan pending. Sampai lisensi ditambahkan, 
 - Settings hanya dari laptop lokal dan token sesi yang dicetak saat agent start. Request hasil proxy Tailscale ditolak untuk Settings.
 - Path guard menolak keluar folder izin, symlink/junction keluar root, `.ssh`, `.env`, private key, profil Chrome, dan area sensitif lain.
 - Tidak ada PowerShell bebas, telemetri, auto-update, atau autostart admin.
-- Menjalankan program: hanya dari daftar tick pemilik, dipanggil dengan nama/id (bukan path bebas dari request), tanpa shell, tanpa elevasi/admin. Pengecualian satu-satunya: selama Full Akses sementara aktif (dinyalakan pemilik dari Settings lokal, maks 1 jam), program .exe boleh dipanggil dengan path absolut. Shell/script host (cmd, PowerShell, pwsh, wscript, dan sejenisnya) tidak bisa didaftarkan dan tetap ditolak total, termasuk selama Full Akses. Argumen hanya flag sederhana dan path di dalam folder izin (atau path non-sensitif selama Full Akses); karakter shell ditolak. Hasil pindaian program terpasang hanya tampil di Settings lokal; API hanya melihat program yang sudah di-tick, termasuk selama Full Akses.
+- Menjalankan program: hanya dari daftar tick pemilik, dipanggil dengan nama/id (bukan path bebas dari request), tanpa shell, tanpa elevasi/admin. Pengecualian satu-satunya: selama Full Akses aktif (sementara maks 1 jam atau permanen, dinyalakan pemilik dari Settings lokal), program .exe boleh dipanggil dengan path absolut. Shell/script host (cmd, PowerShell, pwsh, wscript, dan sejenisnya) tidak bisa didaftarkan dan tetap ditolak total, termasuk selama Full Akses. Argumen hanya flag sederhana dan path di dalam folder izin (atau path non-sensitif selama Full Akses); karakter shell ditolak. Hasil pindaian program terpasang hanya tampil di Settings lokal; API hanya melihat program yang sudah di-tick, termasuk selama Full Akses.
 - Agent hanya bisa menghentikan proses yang ia jalankan sendiri. Output proses dicatat terbatas (maks 5 MB per proses) di folder config agent.
 - Audit log lokal tanpa isi file/API key.
 - Pause dari Settings menghentikan tool selain health.
@@ -97,7 +97,7 @@ Panduan langkah demi langkah ada di `PANDUAN-INSTALASI.md`. Jangan lompat langka
 ```powershell
 go test ./...
 $env:GOOS='windows'; $env:GOARCH='amd64'; $env:CGO_ENABLED='0'
-go build -trimpath -ldflags='-s -w -H=windowsgui' -o dist/LocalHands-0.2.2.exe .
+go build -trimpath -ldflags='-s -w -H=windowsgui' -o dist/LocalHands-0.2.4.exe .
 ```
 
 Icon exe LocalHands (monogram lh + titik lime) tertanam lewat `rsrc_windows_amd64.syso` (resource RT_ICON/RT_GROUP_ICON, 6 ukuran PNG dari `localhands.ico`). Regenerasi dengan `python3 tools-make-icon-syso.py` bila logo berubah; tidak perlu rsrc/goversioninfo.
