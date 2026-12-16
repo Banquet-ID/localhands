@@ -79,6 +79,11 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--ink);border-rad
 .badge.risky{color:#fff;background:var(--danger);border-color:var(--danger)}
 .group-head{font-weight:800;text-transform:uppercase;font-size:13px;letter-spacing:.04em;color:#4c7a08;background:#f4f8ec}
 .filters{display:flex;flex-wrap:wrap;gap:12px;align-items:end}.filters>div{flex:1 1 180px;min-width:0}
+.cleanup-cat{border:1.5px solid var(--line);border-radius:14px;padding:16px 18px;margin-top:12px}
+.cleanup-cat label{display:flex;gap:12px;align-items:flex-start;margin:0;cursor:pointer}
+.cleanup-cat input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#7db81f;margin-top:2px}
+.cleanup-cat .cat-title{font-weight:800}
+.cleanup-cat .cat-meta{display:block;color:var(--muted);font-weight:400;margin-top:3px;line-height:1.5;overflow-wrap:anywhere}
 details{margin:18px 0 0}summary{cursor:pointer;font-weight:700;padding:6px 0;color:var(--muted)}
 button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
 footer{max-width:1240px;margin:0 auto;padding:0 clamp(20px,5vw,64px) 40px;color:var(--muted);font-size:14px;display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between}
@@ -92,7 +97,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 clamp(20px,5vw,64px) 40px;color:
   <div class="topbar">
     <div class="brand"><img class="brand-mark" src="data:image/png;base64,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" alt="Logo LocalHands"><strong>LocalHands</strong><span class="slogan">Your Muse Partner</span></div>
     <nav aria-label="Bagian Settings">
-      <a href="#folder">Files</a><a href="#program">Programs</a><a href="#pengaturan">Browser</a><a href="#log">Log</a>
+      <a href="#folder">Files</a><a href="#program">Programs</a><a href="#bersih">Bersih-bersih</a><a href="#pengaturan">Browser</a><a href="#log">Log</a>
     </nav>
   </div>
   <div class="hero-grid">
@@ -178,6 +183,15 @@ footer{max-width:1240px;margin:0 auto;padding:0 clamp(20px,5vw,64px) 40px;color:
       <label for="manualProgramPath">Path file .exe</label>
       <div class="row"><input id="manualProgramPath" type="text" placeholder="Contoh: C:\Program Files\Epic Games\UE_5.4\Engine\Binaries\Win64\UnrealEditor.exe" autocomplete="off"><button id="browseProgram" type="button">Browse file .exe</button><button id="addManualProgram" type="button">Tambah dan simpan</button></div>
     </details>
+  </div></section>
+
+
+  <section id="bersih"><div class="panel">
+    <h2>Bersih-bersih aman</h2>
+    <p class="muted">Preview dulu, tidak ada yang dihapus permanen. Item yang dipilih <strong>dipindah ke karantina</strong> LocalHands lengkap dengan manifest, jadi bisa di-restore. Hanya tiga kategori ini yang bisa disentuh. Downloads, Documents, Recycle Bin, dan cache Chrome tidak termasuk.</p>
+    <div class="row"><button id="cleanupPreview" class="primary" type="button">Preview sampah</button><button id="cleanupRun" type="button" disabled>Pindah ke karantina</button></div>
+    <div id="cleanupCats"></div>
+    <p id="cleanupResult" class="muted" role="status"></p>
   </div></section>
 
   <section id="pengaturan"><div class="panel">
@@ -608,6 +622,85 @@ $('loadAudit').onclick = async () => {
     $('audit').textContent = data.entries.map(x => JSON.stringify(x)).join('\n') || 'Audit kosong.';
   } catch(e) { say(e.message); }
 };
+
+let cleanupData = null;
+function fmtBytes(n) {
+  if (n < 1024) return n + ' byte';
+  if (n < 1024 * 1024) return (n / 1024).toFixed(1) + ' KB';
+  return (n / 1024 / 1024).toFixed(1) + ' MB';
+}
+function renderCleanup() {
+  const wrap = $('cleanupCats');
+  wrap.innerHTML = '';
+  let any = false;
+  for (const cat of cleanupData.categories) {
+    const div = document.createElement('div');
+    div.className = 'cleanup-cat';
+    const label = document.createElement('label');
+    const box = document.createElement('input');
+    box.type = 'checkbox';
+    box.value = cat.id;
+    box.className = 'cleanup-check';
+    box.disabled = !cat.available || cat.count === 0;
+    box.checked = !box.disabled;
+    if (box.checked) any = true;
+    const text = document.createElement('span');
+    const title = document.createElement('span');
+    title.className = 'cat-title';
+    title.textContent = cat.label;
+    const meta = document.createElement('span');
+    meta.className = 'cat-meta';
+    meta.textContent = cat.available
+      ? cat.count + ' item · ' + fmtBytes(cat.totalBytes) + ' · ' + cat.skipped.length + ' dilewati (masih muda / symlink / dipertahankan)'
+      : 'Tidak tersedia: ' + (cat.reason || '');
+    text.append(title, meta);
+    label.append(box, text);
+    div.appendChild(label);
+    if (cat.items.length) {
+      const details = document.createElement('details');
+      const summary = document.createElement('summary');
+      summary.textContent = 'Lihat daftar item';
+      const ul = document.createElement('ul');
+      for (const item of cat.items.slice(0, 50)) {
+        const li = document.createElement('li');
+        li.textContent = item.path + ' (' + fmtBytes(item.size) + ')';
+        ul.appendChild(li);
+      }
+      if (cat.items.length > 50) {
+        const li = document.createElement('li');
+        li.textContent = '…dan ' + (cat.items.length - 50) + ' item lain';
+        ul.appendChild(li);
+      }
+      details.append(summary, ul);
+      div.appendChild(details);
+    }
+    wrap.appendChild(div);
+  }
+  $('cleanupRun').disabled = !any;
+}
+$('cleanupPreview').onclick = async () => {
+  try {
+    say('Memindai kategori sampah…');
+    cleanupData = await api('/api/settings/cleanup/preview', { method: 'POST', body: '{}' });
+    renderCleanup();
+    $('cleanupResult').textContent = 'Preview selesai. Centang kategori yang mau dipindah ke karantina, lalu tekan Pindah ke karantina.';
+    say('Preview bersih-bersih selesai.');
+  } catch (e) { say(e.message); }
+};
+$('cleanupRun').onclick = async () => {
+  const categories = [...document.querySelectorAll('.cleanup-check:checked')].map(x => x.value);
+  if (!categories.length) return say('Centang minimal satu kategori dulu.');
+  const total = cleanupData.categories.filter(c => categories.includes(c.id)).reduce((n, c) => n + c.count, 0);
+  if (!confirm('Pindahkan ' + total + ' item ke karantina LocalHands? Tidak dihapus permanen dan bisa di-restore dari manifest.')) return;
+  try {
+    const data = await api('/api/settings/cleanup/run', { method: 'POST', body: JSON.stringify({ categories, confirm: true }) });
+    $('cleanupResult').textContent = data.moved.length + ' item dipindah (' + fmtBytes(data.totalBytes) + '), ' + data.skipped.length + ' dilewati. Karantina: ' + data.quarantineDir + ' · Manifest: ' + data.manifestPath;
+    say('Bersih-bersih selesai. Item aman di karantina.');
+    cleanupData = await api('/api/settings/cleanup/preview', { method: 'POST', body: '{}' });
+    renderCleanup();
+  } catch (e) { say(e.message); }
+};
+
 load().then(() => scanPrograms()).catch(e => say(e.message));
 </script>
 </body>

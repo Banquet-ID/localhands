@@ -14,6 +14,7 @@ AI assistant yang berjalan di cloud tidak bisa menyentuh file, program, dan brow
 - **Your apps, launched.** Agent memindai program terpasang dari banyak sumber (registry, Start Menu, Desktop, taskbar, App Paths, Program Files, AppData, WindowsApps, PATH, proses berjalan); Anda men-tick yang boleh dijalankan. Yang tidak di-tick tidak bisa dijalankan.
 - **Your Chrome, driven.** Buka tab, navigasi, klik, ketik, snapshot teks halaman, dan screenshot di Chrome harian Anda lewat remote debugging resmi Chrome.
 - **Full Akses.** Pemilik bisa menyalakan akses bebas folder+program 30 menit, 1 jam, atau permanen — hanya dari Settings lokal, tercatat di audit log. Permanen butuh konfirmasi dua langkah dan tetap nyala melewati restart sampai dimatikan manual.
+- **Bersih-bersih aman (v0.2.5).** Preview dulu, lalu item sampah dari tiga kategori predefined saja (Temp pengguna >24 jam; `A:\_tmp`/`A:\tmp` >7 hari bila `A:\` folder izin; exe agent lama di `A:\Tools` selain yang berjalan dan versi tertinggi) dipindah ke karantina `%LOCALAPPDATA%\LocalHands\Quarantine\<timestamp>` dengan manifest JSON — bukan hapus permanen, bisa di-restore, restore menolak menimpa. Downloads/Documents/Recycle Bin/Windows Temp/cache Chrome/registry/uninstall tidak pernah disentuh; symlink dan file terkunci dilewati dan dilaporkan.
 - **Audit log lokal** untuk setiap aksi, tanpa isi file/API key.
 - **Background tanpa konsol.** Binary GUI Windows; double-click membuka Settings, agent jalan tersembunyi, autostart opsional.
 
@@ -30,7 +31,7 @@ Agent hanya bind loopback. Akses jarak jauh hanya lewat Tailscale Serve HTTPS pa
 
 ## Cara pakai
 
-1. Build atau ambil `LocalHands-0.2.4.exe`, jalankan (double-click). Halaman Settings terbuka.
+1. Build atau ambil `LocalHands-0.2.5.exe`, jalankan (double-click). Halaman Settings terbuka.
 2. Pilih folder yang boleh diakses Muse. Kosong = akses file mati.
 3. Tick program yang boleh dijalankan, lalu simpan. Kosong = tidak ada program yang bisa dijalankan.
 4. Pasang Tailscale di laptop dan di sisi Muse, lalu `tailscale serve` ke alamat lokal yang tampil di Settings.
@@ -97,7 +98,7 @@ Panduan langkah demi langkah ada di `PANDUAN-INSTALASI.md`. Jangan lompat langka
 ```powershell
 go test ./...
 $env:GOOS='windows'; $env:GOARCH='amd64'; $env:CGO_ENABLED='0'
-go build -trimpath -ldflags='-s -w -H=windowsgui' -o dist/LocalHands-0.2.4.exe .
+go build -trimpath -ldflags='-s -w -H=windowsgui' -o dist/LocalHands-0.2.5.exe .
 ```
 
 Icon exe LocalHands (monogram lh + titik lime) tertanam lewat `rsrc_windows_amd64.syso` (resource RT_ICON/RT_GROUP_ICON, 6 ukuran PNG dari `localhands.ico`). Regenerasi dengan `python3 tools-make-icon-syso.py` bila logo berubah; tidak perlu rsrc/goversioninfo.
@@ -123,6 +124,9 @@ Semua endpoint tool memerlukan `Authorization: Bearer <API key>`.
 - `POST /api/settings/programs/browse` pemilih file .exe native Windows, hanya Settings lokal
 - `POST /api/settings/full-access` `{minutes:30|60}` dan `POST /api/settings/full-access/stop`, hanya Settings lokal; tidak ada padanannya di API remote
 - `GET /api/health` juga melaporkan `name`, `slogan`, `fullAccess`, `fullAccessSecondsRemaining`
+- `GET|POST /api/cleanup/preview` preview per kategori (jumlah, byte, daftar, yang dilewati); kategori opsional, path tidak pernah diterima dari request
+- `POST /api/cleanup/run` dengan JSON `{"categories":["temp-user"],"confirm":true}` — kategori eksplisit + confirm wajib; memindah ke karantina + manifest
+- `POST /api/cleanup/restore` dengan JSON `{"manifestPath":"..."}` — mengembalikan dari karantina, menolak menimpa file yang sudah ada
 - `GET /api/browser/status`
 - `POST /api/browser/connect`
 - `POST /api/browser/disconnect`

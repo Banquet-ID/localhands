@@ -25,7 +25,7 @@ import (
 	"unicode/utf8"
 )
 
-const version = "0.2.4"
+const version = "0.2.5"
 const appName = "LocalHands"
 const appSlogan = "Your Muse Partner"
 
@@ -82,6 +82,12 @@ type agent struct {
 	// persisted. Permanent mode lives in cfg.FullAccessPermanent.
 	fullMu    sync.Mutex
 	fullUntil time.Time
+	// Cleanup location overrides, empty in production (tests only).
+	cleanupTempDir       string
+	cleanupARoot         string
+	cleanupQuarantineDir string
+	cleanupExePath       string
+	cleanupClock         func() time.Time
 }
 
 func userHomeDir() (string, error) {
@@ -1419,6 +1425,9 @@ func (a *agent) routes() http.Handler {
 	mux.HandleFunc("POST /api/settings/full-access", a.requireSettings(a.settingsFullAccessHandler))
 	mux.HandleFunc("POST /api/settings/full-access/permanent", a.requireSettings(a.settingsFullAccessPermanentHandler))
 	mux.HandleFunc("POST /api/settings/full-access/stop", a.requireSettings(a.settingsFullAccessStopHandler))
+	mux.HandleFunc("POST /api/settings/cleanup/preview", a.requireSettings(a.cleanupPreviewHandler))
+	mux.HandleFunc("POST /api/settings/cleanup/run", a.requireSettings(a.cleanupRunHandler))
+	mux.HandleFunc("POST /api/settings/cleanup/restore", a.requireSettings(a.cleanupRestoreHandler))
 	mux.HandleFunc("POST /api/settings/chrome/connect", a.requireSettings(a.browserConnectHandler))
 	mux.HandleFunc("POST /api/settings/chrome/disconnect", a.requireSettings(a.browserDisconnectHandler))
 
@@ -1428,6 +1437,10 @@ func (a *agent) routes() http.Handler {
 	mux.HandleFunc("GET /api/files/download", a.requireAPI(a.fileDownloadHandler))
 	mux.HandleFunc("POST /api/files/upload", a.requireAPI(a.fileUploadHandler))
 	mux.HandleFunc("POST /api/open", a.requireAPI(a.openHandler))
+	mux.HandleFunc("GET /api/cleanup/preview", a.requireAPI(a.cleanupPreviewHandler))
+	mux.HandleFunc("POST /api/cleanup/preview", a.requireAPI(a.cleanupPreviewHandler))
+	mux.HandleFunc("POST /api/cleanup/run", a.requireAPI(a.cleanupRunHandler))
+	mux.HandleFunc("POST /api/cleanup/restore", a.requireAPI(a.cleanupRestoreHandler))
 	mux.HandleFunc("GET /api/programs", a.requireAPI(a.programListHandler))
 	mux.HandleFunc("POST /api/programs/run", a.requireAPI(a.programRunHandler))
 	mux.HandleFunc("GET /api/programs/status", a.requireAPI(a.programStatusHandler))

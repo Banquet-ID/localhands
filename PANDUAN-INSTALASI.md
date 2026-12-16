@@ -4,9 +4,9 @@ Aturan main: satu langkah, berhenti, kabari Muse hasilnya. Jangan kirim API key,
 
 ## Langkah 1 — Jalankan agent
 
-Prasyarat: laptop Windows 64-bit dan file `LocalHands-0.2.4.exe` dari Muse.
+Prasyarat: laptop Windows 64-bit dan file `LocalHands-0.2.5.exe` dari Muse.
 
-1. Simpan exe di folder yang mudah ditemukan, misalnya `C:\LocalHands\LocalHands-0.2.4.exe`.
+1. Simpan exe di folder yang mudah ditemukan, misalnya `C:\LocalHands\LocalHands-0.2.5.exe`.
 2. Klik dua kali exe tersebut.
 3. Windows SmartScreen mungkin memperingatkan karena exe belum ditandatangani sertifikat code-signing. Jangan lanjut bila nama file/hash tidak sama dengan yang Muse kirim.
 4. Jendela agent menampilkan alamat Settings lokal.
