@@ -5,11 +5,18 @@ package main
 import (
 	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"syscall"
 	"unsafe"
 )
+
+// configureHiddenCommand keeps helper CLIs (tailscale.exe) from flashing
+// a console window on the owner's desktop.
+func configureHiddenCommand(cmd *exec.Cmd) {
+	cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true}
+}
 
 type dataBlob struct {
 	cbData uint32

@@ -4,9 +4,9 @@ Aturan main: satu langkah, berhenti, kabari Muse hasilnya. Jangan kirim API key,
 
 ## Langkah 1 — Jalankan agent
 
-Prasyarat: laptop Windows 64-bit dan file `LocalHands-0.2.6.exe` dari Muse.
+Prasyarat: laptop Windows 64-bit dan file `LocalHands-0.2.7.exe` dari Muse.
 
-1. Simpan exe di folder yang mudah ditemukan, misalnya `C:\LocalHands\LocalHands-0.2.6.exe`.
+1. Simpan exe di folder yang mudah ditemukan, misalnya `C:\LocalHands\LocalHands-0.2.7.exe`.
 2. Klik dua kali exe tersebut.
 3. Windows SmartScreen mungkin memperingatkan karena exe belum ditandatangani sertifikat code-signing. Jangan lanjut bila nama file/hash tidak sama dengan yang Muse kirim.
 4. Jendela agent menampilkan alamat Settings lokal.
@@ -29,12 +29,20 @@ Jangan tutup jendela agent selama pilot. Menutup jendela menghentikan agent.
 
 Prasyarat: Tailscale di laptop sudah login ke tailnet Anda, MagicDNS aktif, dan HTTPS Certificates aktif. Ini **Serve**, bukan Funnel.
 
-Di PowerShell laptop:
+Sejak v0.2.7 agent menyelaraskan Serve ke port aktualnya sendiri setiap start, jadi langkah manual ini biasanya tidak perlu lagi — port agent boleh pindah (8765 kepakai aplikasi lain) tanpa bikin koneksi putus. Cukup verifikasi di PowerShell laptop:
 
 ```powershell
-tailscale serve --bg <PORT_YANG_TAMPIL_DI_JENDELA_AGENT>
 tailscale serve status
 ```
+
+Target Serve harus menunjuk port yang tampil di Settings agent. Bila tidak (misalnya Tailscale baru login setelah agent start), restart agent, atau pakai fallback manual:
+
+```powershell
+tailscale serve --bg <PORT_YANG_TAMPIL_DI_SETTINGS>
+tailscale serve status
+```
+
+Hasil auto-sync tercatat di audit log Settings (`tailscale_sync`). Fitur ini bisa dimatikan dengan environment variable `LOCALHANDS_TAILSCALE_SYNC=off`.
 
 Catat nama MagicDNS laptop yang tampil, bentuknya seperti `nama-laptop.tailnet.ts.net`. Nama host ini boleh dikirim ke Muse; API key tidak boleh.
 
@@ -69,6 +77,14 @@ Muse akan menguji berurutan:
 6. Daftar tab Chrome harian.
 7. Buka URL dan screenshot tab.
 8. Buktikan file di luar folder izin dan `.ssh` ditolak.
+
+## Pindah ke versi baru
+
+1. Di Settings agent lama, tekan tombol merah **Matikan LocalHands** (pilih matikan sekarang saja supaya autostart tetap).
+2. Jalankan exe versi baru sekali (double-click). Settings terbuka; config, API key, folder izin, dan tick program lama tetap dipakai apa adanya.
+3. Kabari Muse; Muse memverifikasi health menunjukkan versi baru. Auto-sync Tailscale Serve berjalan sendiri saat start.
+
+Jangan menjalankan exe baru selagi agent lama masih hidup — single-instance akan membuka Settings agent lama, bukan menggantinya.
 
 ## Mematikan LocalHands
 

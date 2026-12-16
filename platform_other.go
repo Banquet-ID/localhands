@@ -10,6 +10,8 @@ import (
 	"runtime"
 )
 
+func configureHiddenCommand(cmd *exec.Cmd) {}
+
 func protectSecret(plain []byte) ([]byte, error) {
 	out := make([]byte, len(plain))
 	copy(out, plain)

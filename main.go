@@ -26,7 +26,7 @@ import (
 	"unicode/utf8"
 )
 
-const version = "0.2.6"
+const version = "0.2.7"
 const appName = "LocalHands"
 const appSlogan = "Your Muse Partner"
 
@@ -1507,6 +1507,11 @@ func run(background bool) error {
 	if err := writeRuntimeInfo(agent.runtimePath, addr); err != nil {
 		return err
 	}
+	// v0.2.7: selaraskan Tailscale Serve ke port aktual di background.
+	// Port agent bisa pindah (8765 kepakai app lain -> 18765 dst) dan
+	// Serve yang statis adalah penyebab 502/404 berulang; kegagalan
+	// sync hanya masuk audit log, agent tetap jalan.
+	startTailscaleSync(listener.Addr(), agent.audit)
 	server := &http.Server{
 		Addr:              addr,
 		Handler:           agent.routes(),
