@@ -19,6 +19,34 @@ AI assistant yang berjalan di cloud tidak bisa menyentuh file, program, dan brow
 - **Audit log lokal** untuk setiap aksi, tanpa isi file/API key.
 - **Background tanpa konsol.** Binary GUI Windows; double-click membuka Settings, agent jalan tersembunyi, autostart opsional.
 
+## Screenshot
+
+Screenshot memakai data dummy/contoh, bukan data pengguna asli.
+
+**Settings utama** — panel Files, Programs, dan Browser, plus tombol OFF merah di kanan atas.
+
+![Settings utama LocalHands](docs/screenshots/01-settings-utama.svg)
+
+**Pilih program** — hasil pindaian program terpasang; pemilik men-tick yang boleh dijalankan Muse, program berisiko berlabel BERISIKO.
+
+![Pilih program yang boleh dijalankan](docs/screenshots/02-pilih-program.svg)
+
+**Full Akses** — kartu Permission needed: Allow 30 menit, 1 jam, atau Permanen, hanya bisa dinyalakan dari Settings lokal.
+
+![Full Akses sementara dan permanen](docs/screenshots/03-full-akses.svg)
+
+**Bersih-bersih aman** — preview sampah per kategori sebelum dipindah ke karantina, bukan hapus permanen.
+
+![Preview bersih-bersih aman](docs/screenshots/04-bersih-bersih.svg)
+
+**Tombol OFF** — konfirmasi mematikan proses beneran, dengan pilihan autostart tetap atau ikut dimatikan.
+
+![Konfirmasi tombol OFF](docs/screenshots/05-tombol-off.svg)
+
+**Landing page** — halaman perkenalan LocalHands: "Stop clicking. Start delegating."
+
+![Landing page LocalHands](docs/screenshots/06-landing-page.svg)
+
 ## Cara kerja
 
 ```
