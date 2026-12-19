@@ -19,7 +19,7 @@ func cleanupTestAgent(t *testing.T) (*agent, string, time.Time) {
 		configDir:            filepath.Join(root, "config"),
 		auditPath:            filepath.Join(root, "config", "audit.jsonl"),
 		cleanupTempDir:       filepath.Join(root, "LocalAppData", "Temp"),
-		cleanupARoot:         filepath.Join(root, "A"),
+		cleanupDownloads:     filepath.Join(root, "Downloads"),
 		cleanupQuarantineDir: filepath.Join(root, "LocalAppData", "LocalHands", "Quarantine"),
 		cleanupExePath:       filepath.Join(root, "A", "Tools", "LocalHands-0.2.5.exe"),
 		cleanupClock:         func() time.Time { return now },
@@ -30,9 +30,10 @@ func cleanupTestAgent(t *testing.T) (*agent, string, time.Time) {
 	}
 	for _, dir := range []string{
 		a.cleanupTempDir,
-		filepath.Join(a.cleanupARoot, "_tmp"),
-		filepath.Join(a.cleanupARoot, "tmp"),
-		filepath.Join(a.cleanupARoot, "Tools"),
+		a.cleanupDownloads,
+		filepath.Join(root, "A", "_tmp"),
+		filepath.Join(root, "A", "tmp"),
+		filepath.Join(root, "A", "Tools"),
 		a.configDir,
 	} {
 		if err := os.MkdirAll(dir, 0o700); err != nil {
@@ -81,24 +82,27 @@ func TestCleanupPreviewKeepsYoungAndSkipsSymlink(t *testing.T) {
 	}
 }
 
-func TestCleanupTmpARequiresDriveAAllowedAndAge(t *testing.T) {
-	a, _, now := cleanupTestAgent(t)
-	writeAged(t, filepath.Join(a.cleanupARoot, "_tmp", "old.txt"), "lama", now.Add(-8*24*time.Hour))
-	writeAged(t, filepath.Join(a.cleanupARoot, "tmp", "young.txt"), "baru", now.Add(-24*time.Hour))
+func TestCleanupTmpInAllowedRootAndAge(t *testing.T) {
+	a, root, now := cleanupTestAgent(t)
+	writeAged(t, filepath.Join(filepath.Join(root, "A"), "_tmp", "old.txt"), "lama", now.Add(-8*24*time.Hour))
+	writeAged(t, filepath.Join(filepath.Join(root, "A"), "tmp", "young.txt"), "baru", now.Add(-24*time.Hour))
 	cat := a.cleanupCategoryPreview(cleanupTmpA)
 	if cat.Count != 1 || filepath.Base(cat.Items[0].Path) != "old.txt" {
 		t.Fatalf("tmp-a preview salah: %+v", cat)
 	}
+	if !strings.Contains(cat.Label, filepath.Join(root, "A", "_tmp")) {
+		t.Fatalf("label tmp harus menyebut folder tmp yang ada: %s", cat.Label)
+	}
 	a.cfg.AllowedRoots = []string{}
 	cat = a.cleanupCategoryPreview(cleanupTmpA)
-	if cat.Available {
-		t.Fatal("tmp-a harus tidak tersedia bila A: bukan folder izin")
+	if cat.Available || cat.Reason != "Tidak ada folder _tmp/tmp di folder izin" {
+		t.Fatalf("tmp-a tanpa folder izin harus tidak tersedia dengan alasan jujur: %+v", cat)
 	}
 }
 
 func TestCleanupAgentLamaKeepsRunningAndHighest(t *testing.T) {
-	a, _, now := cleanupTestAgent(t)
-	tools := filepath.Join(a.cleanupARoot, "Tools")
+	a, root, now := cleanupTestAgent(t)
+	tools := filepath.Join(filepath.Join(root, "A"), "Tools")
 	for _, name := range []string{
 		"LocalHands-0.2.5.exe", "LocalHands-0.2.4.exe", "LocalHands-0.2.2.exe",
 		"KakamLaptopAgent-0.1.5.exe", "KakamLaptopAgent.exe", "ProgramLain.exe",
@@ -122,13 +126,72 @@ func TestCleanupAgentLamaKeepsRunningAndHighest(t *testing.T) {
 	}
 }
 
+func TestCleanupTmpNonDriveAAllowedRoot(t *testing.T) {
+	a, root, now := cleanupTestAgent(t)
+	driveD := filepath.Join(root, "D")
+	a.cfg.AllowedRoots = []string{driveD}
+	writeAged(t, filepath.Join(driveD, "_tmp", "old.txt"), "lama", now.Add(-8*24*time.Hour))
+	writeAged(t, filepath.Join(root, "A", "_tmp", "office.txt"), "kantor", now.Add(-8*24*time.Hour))
+	cat := a.cleanupCategoryPreview(cleanupTmpA)
+	if !cat.Available || cat.Count != 1 || filepath.Base(cat.Items[0].Path) != "old.txt" {
+		t.Fatalf("tmp di folder izin non-A: salah: %+v", cat)
+	}
+	if !strings.Contains(cat.Label, filepath.Join(driveD, "_tmp")) || strings.Contains(cat.Label, filepath.Join(root, "A")) {
+		t.Fatalf("label tmp harus menyebut folder D saja: %s", cat.Label)
+	}
+	if a.cleanupPathAllowed(cleanupTmpA, filepath.Join(root, "A", "_tmp", "office.txt")) {
+		t.Fatal("tmp di luar folder izin tidak boleh lolos revalidasi")
+	}
+}
+
+func TestCleanupTmpMissingReason(t *testing.T) {
+	a, root, _ := cleanupTestAgent(t)
+	a.cfg.AllowedRoots = []string{filepath.Join(root, "E")}
+	if err := os.MkdirAll(filepath.Join(root, "E"), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	cat := a.cleanupCategoryPreview(cleanupTmpA)
+	if cat.Available || cat.Reason != "Tidak ada folder _tmp/tmp di folder izin" {
+		t.Fatalf("tanpa folder tmp harus tidak tersedia + alasan benar: %+v", cat)
+	}
+	if strings.Contains(cat.Label, "A:") || strings.Contains(cat.Reason, "A:") {
+		t.Fatalf("label/alasan tidak boleh menyebut A: di mesin tanpa A: %s / %s", cat.Label, cat.Reason)
+	}
+}
+
+func TestCleanupAgentLamaInDownloads(t *testing.T) {
+	a, _, now := cleanupTestAgent(t)
+	for _, name := range []string{
+		"LocalHands-0.2.10.exe", "LocalHands-0.2.9.exe", "LocalHands-0.2.8.exe",
+		"KakamLaptopAgent-0.1.5.exe", "installer-lain.exe",
+	} {
+		writeAged(t, filepath.Join(a.cleanupDownloads, name), "exe", now.Add(-time.Hour))
+	}
+	a.cleanupExePath = filepath.Join(a.cleanupDownloads, "LocalHands-0.2.10.exe")
+	cat := a.cleanupCategoryPreview(cleanupAgentLama)
+	if !cat.Available || cat.Count != 3 {
+		t.Fatalf("agent lama di Downloads harus 3 item: %+v", cat)
+	}
+	for _, item := range cat.Items {
+		if strings.Contains(item.Path, "0.2.10") || strings.Contains(item.Path, "installer-lain") {
+			t.Fatalf("item yang harus dipertahankan ikut: %s", item.Path)
+		}
+		if !a.cleanupPathAllowed(cleanupAgentLama, item.Path) {
+			t.Fatalf("path agent lama Downloads harus lolos revalidasi: %s", item.Path)
+		}
+	}
+	if a.cleanupPathAllowed(cleanupAgentLama, filepath.Join(a.cleanupDownloads, "installer-lain.exe")) {
+		t.Fatal("exe lain di Downloads tidak boleh lolos kategori agent-lama")
+	}
+}
+
 func TestCleanupPathOutsideCategoriesRejected(t *testing.T) {
 	a, root, _ := cleanupTestAgent(t)
 	for _, tc := range []struct{ category, path string }{
 		{cleanupTempUser, filepath.Join(root, "Downloads", "video.mp4")},
 		{cleanupTempUser, filepath.Join(a.cleanupTempDir, "sub", "nested.tmp")},
-		{cleanupTmpA, filepath.Join(a.cleanupARoot, "03. TEMPORARY", "x.txt")},
-		{cleanupAgentLama, filepath.Join(a.cleanupARoot, "Tools", "ProgramLain.exe")},
+		{cleanupTmpA, filepath.Join(filepath.Join(root, "A"), "03. TEMPORARY", "x.txt")},
+		{cleanupAgentLama, filepath.Join(filepath.Join(root, "A"), "Tools", "ProgramLain.exe")},
 		{"downloads", filepath.Join(root, "Downloads", "video.mp4")},
 	} {
 		if a.cleanupPathAllowed(tc.category, tc.path) {

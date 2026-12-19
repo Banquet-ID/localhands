@@ -4,8 +4,9 @@ package main
 // execution moves items to a quarantine folder with a manifest (never a
 // permanent delete), and restore refuses to overwrite. No free-form path
 // is accepted from the API: callers name categories, the agent derives
-// every path itself. Downloads/Documents/Recycle Bin/Windows Temp/Chrome
-// cache/registry/uninstall are deliberately not categories.
+// every path itself. Documents/Recycle Bin/Windows Temp/Chrome cache/
+// registry/uninstall are deliberately not categories; Downloads is only
+// scanned for old LocalHands exe names (v0.2.10), nothing else there.
 
 import (
 	"encoding/json"
@@ -30,8 +31,8 @@ const (
 
 var cleanupLabels = map[string]string{
 	cleanupTempUser:  "Temp pengguna (umur > 24 jam)",
-	cleanupTmpA:      "Folder tmp di A: (umur > 7 hari)",
-	cleanupAgentLama: "Exe agent lama di A:\\Tools",
+	cleanupTmpA:      "Folder tmp di folder izin (umur > 7 hari)",
+	cleanupAgentLama: "Exe LocalHands versi lama",
 }
 
 type cleanupItem struct {
@@ -117,11 +118,93 @@ func (a *agent) cleanupTempRoot() string {
 	return ""
 }
 
-func (a *agent) cleanupDriveARoot() string {
-	if a.cleanupARoot != "" {
-		return a.cleanupARoot
+func (a *agent) cleanupDownloadsDir() string {
+	if a.cleanupDownloads != "" {
+		return a.cleanupDownloads
 	}
-	return `A:\`
+	if home := strings.TrimSpace(os.Getenv("USERPROFILE")); home != "" {
+		return filepath.Join(home, "Downloads")
+	}
+	if home, err := os.UserHomeDir(); err == nil && home != "" {
+		return filepath.Join(home, "Downloads")
+	}
+	return ""
+}
+
+// cleanupAllowedRoots returns the Settings allowed roots, cleaned and
+// de-duplicated. Cleanup categories derive their folders from these, so
+// they follow whatever machine the agent runs on (v0.2.10: no more
+// hard-coded A: drive from the office laptop).
+func (a *agent) cleanupAllowedRoots() []string {
+	var roots []string
+	for _, root := range a.snapshotSettings().AllowedRoots {
+		root = strings.TrimSpace(root)
+		if root == "" {
+			continue
+		}
+		clean := filepath.Clean(root)
+		dup := false
+		for _, existing := range roots {
+			if samePath(existing, clean) {
+				dup = true
+				break
+			}
+		}
+		if !dup {
+			roots = append(roots, clean)
+		}
+	}
+	return roots
+}
+
+// cleanupTmpRoots lists _tmp/tmp folders at the root of every allowed
+// root. With existingOnly, folders that do not exist (or are symlinks)
+// are left out; path revalidation uses the full potential list so a
+// restore still works after the tmp folder itself was removed.
+func (a *agent) cleanupTmpRoots(existingOnly bool) []string {
+	var roots []string
+	for _, allowed := range a.cleanupAllowedRoots() {
+		for _, name := range []string{"_tmp", "tmp"} {
+			dir := filepath.Join(allowed, name)
+			if existingOnly {
+				info, err := os.Lstat(dir)
+				if err != nil || !info.IsDir() || info.Mode()&os.ModeSymlink != 0 {
+					continue
+				}
+			}
+			roots = append(roots, dir)
+		}
+	}
+	return roots
+}
+
+// cleanupAgentExeDirs lists where old LocalHands exes are looked for:
+// the user's Downloads, the running exe's folder, every allowed root,
+// and a Tools subfolder of each allowed root (A:\Tools on the office
+// laptop keeps working through that last rule).
+func (a *agent) cleanupAgentExeDirs() []string {
+	var dirs []string
+	add := func(dir string) {
+		if strings.TrimSpace(dir) == "" {
+			return
+		}
+		clean := filepath.Clean(dir)
+		for _, existing := range dirs {
+			if samePath(existing, clean) {
+				return
+			}
+		}
+		dirs = append(dirs, clean)
+	}
+	add(a.cleanupDownloadsDir())
+	if running := a.cleanupRunningExe(); running != "" {
+		add(filepath.Dir(running))
+	}
+	for _, allowed := range a.cleanupAllowedRoots() {
+		add(allowed)
+		add(filepath.Join(allowed, "Tools"))
+	}
+	return dirs
 }
 
 func (a *agent) cleanupQuarantineBase() string {
@@ -146,22 +229,6 @@ func (a *agent) cleanupRunningExe() string {
 		return ""
 	}
 	return exe
-}
-
-// driveAAllowed reports whether the A: drive root itself is an allowed
-// root in Settings. A subfolder of A: is not enough.
-func (a *agent) driveAAllowed() bool {
-	want, err := canonicalPath(a.cleanupDriveARoot())
-	if err != nil {
-		return false
-	}
-	for _, root := range a.snapshotSettings().AllowedRoots {
-		canonical, err := canonicalPath(root)
-		if err == nil && samePath(canonical, want) {
-			return true
-		}
-	}
-	return false
 }
 
 func samePath(x, y string) bool {
@@ -226,23 +293,17 @@ func (a *agent) cleanupCategoryPreview(id string) cleanupCategory {
 		}
 		return a.scanCleanupRoots(id, []string{root}, 24*time.Hour)
 	case cleanupTmpA:
-		if !a.driveAAllowed() {
+		roots := a.cleanupTmpRoots(true)
+		if len(roots) == 0 {
 			cat := newCleanupCategory(id)
 			cat.Available = false
-			cat.Reason = `A:\ belum termasuk folder izin Settings`
+			cat.Reason = "Tidak ada folder _tmp/tmp di folder izin"
 			return cat
 		}
-		drive := a.cleanupDriveARoot()
-		return a.scanCleanupRoots(id, []string{
-			filepath.Join(drive, "_tmp"), filepath.Join(drive, "tmp"),
-		}, 7*24*time.Hour)
+		cat := a.scanCleanupRoots(id, roots, 7*24*time.Hour)
+		cat.Label = "Folder tmp di folder izin (umur > 7 hari): " + strings.Join(roots, ", ")
+		return cat
 	case cleanupAgentLama:
-		if !a.driveAAllowed() {
-			cat := newCleanupCategory(id)
-			cat.Available = false
-			cat.Reason = `A:\ belum termasuk folder izin Settings`
-			return cat
-		}
 		return a.scanOldAgentExes()
 	}
 	cat := newCleanupCategory(id)
@@ -363,17 +424,10 @@ func compareVersions(x, y []int) int {
 }
 
 // scanOldAgentExes keeps the running exe and the highest version present;
-// every other LocalHands/KakamLaptopAgent exe in A:\Tools is a candidate.
+// every other LocalHands/KakamLaptopAgent exe in Downloads, the running
+// exe's folder, allowed roots, and their Tools subfolders is a candidate.
 func (a *agent) scanOldAgentExes() cleanupCategory {
 	cat := newCleanupCategory(cleanupAgentLama)
-	tools := filepath.Join(a.cleanupDriveARoot(), "Tools")
-	entries, err := os.ReadDir(tools)
-	if err != nil {
-		cat.Available = false
-		cat.Reason = "folder A:\\Tools tidak bisa dibaca"
-		cat.Skipped = append(cat.Skipped, cleanupSkipped{Path: tools, Reason: err.Error()})
-		return cat
-	}
 	type candidate struct {
 		item    cleanupItem
 		version []int
@@ -381,31 +435,56 @@ func (a *agent) scanOldAgentExes() cleanupCategory {
 	var candidates []candidate
 	var highest []int
 	running := a.cleanupRunningExe()
-	for _, entry := range entries {
-		version, ok := parseAgentExeVersion(entry.Name())
-		if !ok {
+	seen := map[string]bool{}
+	readable := 0
+	for _, dir := range a.cleanupAgentExeDirs() {
+		entries, err := os.ReadDir(dir)
+		if err != nil {
 			continue
 		}
-		path := filepath.Join(tools, entry.Name())
-		info, err := os.Lstat(path)
-		if err != nil || info.IsDir() {
-			continue
+		readable++
+		for _, entry := range entries {
+			version, ok := parseAgentExeVersion(entry.Name())
+			if !ok {
+				continue
+			}
+			path := filepath.Join(dir, entry.Name())
+			key := strings.ToLower(filepath.Clean(path))
+			if seen[key] {
+				continue
+			}
+			seen[key] = true
+			info, err := os.Lstat(path)
+			if err != nil || info.IsDir() {
+				continue
+			}
+			if info.Mode()&os.ModeSymlink != 0 {
+				cat.Skipped = append(cat.Skipped, cleanupSkipped{Path: path, Reason: "symlink/reparse point dilewati"})
+				continue
+			}
+			if highest == nil || compareVersions(version, highest) > 0 {
+				highest = version
+			}
+			candidates = append(candidates, candidate{
+				version: version,
+				item: cleanupItem{
+					Path: path, Size: info.Size(),
+					AgeSeconds: int64(a.cleanupNow().Sub(info.ModTime()).Seconds()),
+					ModTime:    info.ModTime().Format(time.RFC3339),
+				},
+			})
 		}
-		if info.Mode()&os.ModeSymlink != 0 {
-			cat.Skipped = append(cat.Skipped, cleanupSkipped{Path: path, Reason: "symlink/reparse point dilewati"})
-			continue
-		}
-		if highest == nil || compareVersions(version, highest) > 0 {
-			highest = version
-		}
-		candidates = append(candidates, candidate{
-			version: version,
-			item: cleanupItem{
-				Path: path, Size: info.Size(),
-				AgeSeconds: int64(a.cleanupNow().Sub(info.ModTime()).Seconds()),
-				ModTime:    info.ModTime().Format(time.RFC3339),
-			},
-		})
+	}
+	if readable == 0 {
+		cat.Available = false
+		cat.Reason = "Folder Downloads/folder agent/folder izin tidak bisa dibaca"
+		return cat
+	}
+	if len(candidates) == 0 {
+		cat.Available = false
+		cat.Reason = "Tidak ada exe LocalHands di Downloads, folder agent, atau folder izin"
+		sortCleanupCategory(&cat)
+		return cat
 	}
 	for _, c := range candidates {
 		switch {
@@ -441,21 +520,22 @@ func (a *agent) cleanupPathAllowed(category, path string) bool {
 		root := a.cleanupTempRoot()
 		return root != "" && samePath(filepath.Dir(clean), root)
 	case cleanupTmpA:
-		if !a.driveAAllowed() {
-			return false
+		for _, root := range a.cleanupTmpRoots(false) {
+			if samePath(filepath.Dir(clean), root) {
+				return true
+			}
 		}
-		drive := a.cleanupDriveARoot()
-		return samePath(filepath.Dir(clean), filepath.Join(drive, "_tmp")) ||
-			samePath(filepath.Dir(clean), filepath.Join(drive, "tmp"))
+		return false
 	case cleanupAgentLama:
-		if !a.driveAAllowed() {
+		if _, ok := parseAgentExeVersion(filepath.Base(clean)); !ok {
 			return false
 		}
-		if !samePath(filepath.Dir(clean), filepath.Join(a.cleanupDriveARoot(), "Tools")) {
-			return false
+		for _, dir := range a.cleanupAgentExeDirs() {
+			if samePath(filepath.Dir(clean), dir) {
+				return true
+			}
 		}
-		_, ok := parseAgentExeVersion(filepath.Base(clean))
-		return ok
+		return false
 	}
 	return false
 }

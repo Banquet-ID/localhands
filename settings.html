@@ -80,6 +80,8 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--ink);border-rad
 .group-head{font-weight:800;text-transform:uppercase;font-size:13px;letter-spacing:.04em;color:#4c7a08;background:#f4f8ec}
 .filters{display:flex;flex-wrap:wrap;gap:12px;align-items:end}.filters>div{flex:1 1 180px;min-width:0}
 .cleanup-cat{border:1.5px solid var(--line);border-radius:14px;padding:16px 18px;margin-top:12px}
+.cleanup-cat.unavailable{opacity:.55}
+.cleanup-cat.unavailable label{cursor:default}
 .cleanup-cat label{display:flex;gap:12px;align-items:flex-start;margin:0;cursor:pointer}
 .cleanup-cat input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#7db81f;margin-top:2px}
 .cleanup-cat .cat-title{font-weight:800}
@@ -224,7 +226,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 clamp(20px,5vw,64px) 40px;color:
 
   <section id="bersih"><div class="panel">
     <h2>Bersih-bersih aman</h2>
-    <p class="muted">Preview dulu, tidak ada yang dihapus permanen. Item yang dipilih <strong>dipindah ke karantina</strong> LocalHands lengkap dengan manifest, jadi bisa di-restore. Hanya tiga kategori ini yang bisa disentuh. Downloads, Documents, Recycle Bin, dan cache Chrome tidak termasuk.</p>
+    <p class="muted">Preview dulu, tidak ada yang dihapus permanen. Item yang dipilih <strong>dipindah ke karantina</strong> LocalHands lengkap dengan manifest, jadi bisa di-restore. Hanya tiga kategori ini yang bisa disentuh, mengikuti folder izin di mesin ini. Downloads hanya dipindai untuk exe LocalHands versi lama; Documents, Recycle Bin, dan cache Chrome tidak termasuk.</p>
     <div class="row"><button id="cleanupPreview" class="primary" type="button">Preview sampah</button><button id="cleanupRun" type="button" disabled>Pindah ke karantina</button></div>
     <div id="cleanupCats"></div>
     <p id="cleanupResult" class="muted" role="status"></p>
@@ -689,7 +691,7 @@ function renderCleanup() {
   let any = false;
   for (const cat of cleanupData.categories) {
     const div = document.createElement('div');
-    div.className = 'cleanup-cat';
+    div.className = 'cleanup-cat' + (cat.available ? '' : ' unavailable');
     const label = document.createElement('label');
     const box = document.createElement('input');
     box.type = 'checkbox';

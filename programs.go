@@ -358,12 +358,18 @@ func (a *agent) startProgram(ref string, args []string, workingDirectory string)
 		}
 		workDir = resolved
 	}
+	return a.startManagedProcess(program.Name, program.ID, program.Path, validatedArgs, workDir)
+}
 
+// startManagedProcess menjalankan exe tanpa shell sebagai managed process:
+// tercatat di program-status, exit code terekam, bisa dihentikan lewat
+// program-stop. Dipakai program-run dan uninstall (v0.2.8).
+func (a *agent) startManagedProcess(name, programID, exePath string, args []string, workDir string) (*managedProcess, error) {
 	id, err := randomToken(9)
 	if err != nil {
 		return nil, err
 	}
-	cmd := exec.Command(program.Path, validatedArgs...)
+	cmd := exec.Command(exePath, args...)
 	// If the program spawns children that keep stdout open after the parent
 	// exits or is stopped, Wait must not block on them forever.
 	cmd.WaitDelay = 2 * time.Second
@@ -381,10 +387,10 @@ func (a *agent) startProgram(ref string, args []string, workingDirectory string)
 		if logFile != nil {
 			_ = logFile.Close()
 		}
-		return nil, fmt.Errorf("program %s gagal dijalankan: %w", program.Name, err)
+		return nil, fmt.Errorf("program %s gagal dijalankan: %w", name, err)
 	}
 	proc := &managedProcess{
-		ID: id, ProgramID: program.ID, Name: program.Name,
+		ID: id, ProgramID: programID, Name: name,
 		PID: cmd.Process.Pid, StartedAt: time.Now(), cmd: cmd,
 		done: make(chan struct{}),
 	}

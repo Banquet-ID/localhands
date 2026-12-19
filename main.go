@@ -26,7 +26,7 @@ import (
 	"unicode/utf8"
 )
 
-const version = "0.2.7"
+const version = "0.2.10"
 const appName = "LocalHands"
 const appSlogan = "Your Muse Partner"
 
@@ -77,15 +77,18 @@ type agent struct {
 	cdp               *cdpManager
 	procMu            sync.Mutex
 	processes         map[string]*managedProcess
-	rateMu            sync.Mutex
-	rate              map[string][]time.Time
+	// Uninstall (v0.2.8): satu uninstall jalan dalam satu waktu.
+	uninstallMu     sync.Mutex
+	uninstallProcID string
+	rateMu          sync.Mutex
+	rate            map[string][]time.Time
 	// Full Akses sementara: memory-only deadline, zero = off, never
 	// persisted. Permanent mode lives in cfg.FullAccessPermanent.
 	fullMu    sync.Mutex
 	fullUntil time.Time
 	// Cleanup location overrides, empty in production (tests only).
 	cleanupTempDir       string
-	cleanupARoot         string
+	cleanupDownloads     string
 	cleanupQuarantineDir string
 	cleanupExePath       string
 	cleanupClock         func() time.Time
@@ -1449,6 +1452,9 @@ func (a *agent) routes() http.Handler {
 	mux.HandleFunc("POST /api/cleanup/run", a.requireAPI(a.cleanupRunHandler))
 	mux.HandleFunc("POST /api/cleanup/restore", a.requireAPI(a.cleanupRestoreHandler))
 	mux.HandleFunc("GET /api/programs", a.requireAPI(a.programListHandler))
+	mux.HandleFunc("GET /api/programs/installed", a.requireAPI(a.installedAppsHandler))
+	mux.HandleFunc("GET /api/programs/winget-list", a.requireAPI(a.wingetListHandler))
+	mux.HandleFunc("POST /api/programs/uninstall", a.requireAPI(a.uninstallHandler))
 	mux.HandleFunc("POST /api/programs/run", a.requireAPI(a.programRunHandler))
 	mux.HandleFunc("GET /api/programs/status", a.requireAPI(a.programStatusHandler))
 	mux.HandleFunc("POST /api/programs/stop", a.requireAPI(a.programStopHandler))
