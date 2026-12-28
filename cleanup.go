@@ -516,6 +516,8 @@ func sortCleanupCategory(cat *cleanupCategory) {
 func (a *agent) cleanupPathAllowed(category, path string) bool {
 	clean := filepath.Clean(path)
 	switch category {
+	case cleanupManual:
+		return a.cleanupManualPathAllowed(clean)
 	case cleanupTempUser:
 		root := a.cleanupTempRoot()
 		return root != "" && samePath(filepath.Dir(clean), root)

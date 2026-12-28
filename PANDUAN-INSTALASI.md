@@ -4,9 +4,9 @@ Aturan main: satu langkah, berhenti, kabari Muse hasilnya. Jangan kirim API key,
 
 ## Langkah 1 — Jalankan agent
 
-Prasyarat: laptop Windows 64-bit dan file `LocalHands-0.2.10.exe` dari Muse.
+Prasyarat: laptop Windows 64-bit dan file `LocalHands-0.2.15.exe` dari Muse.
 
-1. Simpan exe di folder yang mudah ditemukan, misalnya `C:\LocalHands\LocalHands-0.2.10.exe`.
+1. Simpan exe di folder yang mudah ditemukan, misalnya `C:\LocalHands\LocalHands-0.2.15.exe`.
 2. Klik dua kali exe tersebut.
 3. Windows SmartScreen mungkin memperingatkan karena exe belum ditandatangani sertifikat code-signing. Jangan lanjut bila nama file/hash tidak sama dengan yang Muse kirim.
 4. Jendela agent menampilkan alamat Settings lokal.
@@ -14,6 +14,8 @@ Prasyarat: laptop Windows 64-bit dan file `LocalHands-0.2.10.exe` dari Muse.
 6. Tambahkan folder yang Anda izinkan, lalu berhenti dan kabari Muse: “udah langkah 1”.
 
 Jangan tutup jendela agent selama pilot. Menutup jendela menghentikan agent.
+
+Sejak v0.2.15 Settings membuka satu dashboard utama hitam/lime seperti program. Klik kartu menu (Files, Program, Browser, Bersih-bersih, Log, Pengaturan) untuk pindah ke page-nya, lalu pakai tombol kembali ke Dashboard. Font Manjari Bold dan Inter sudah ter-embed di aplikasi, tidak perlu memasang font apa pun.
 
 ## Langkah 2 — Hubungkan Chrome harian
 
@@ -100,3 +102,13 @@ Ada tiga hal yang beda, jangan ketuker:
 - tekan **Pause agent** di Settings, atau
 - jalankan `tailscale serve --https=443 off`, atau
 - putuskan kontrol Chrome dari Settings dan matikan remote debugging di `chrome://inspect/#remote-debugging`.
+
+## MCP MT5 (opsional, v0.2.14)
+
+Supaya Muse bisa memakai MCP server bawaan MT5 di laptop ini:
+
+1. Di MT5 buka **Tools > Options > MCP**, aktifkan MCP server, dan buat/salin bearer token-nya. Jangan kirim token itu lewat chat.
+2. Di laptop yang sama, buat folder `%LOCALAPPDATA%\LocalHands` bila belum ada (tekan Win+R, ketik `%LOCALAPPDATA%`, Enter).
+3. Di folder itu buat file teks bernama persis `mt5-mcp-token.txt`, isi hanya token dari langkah 1, simpan. Kalau chip di langkah 4 tetap **TOKEN BELUM** padahal file-nya ada (AppData bisa tervirtualisasi untuk proses LocalHands), taruh file yang sama di folder **Downloads** atau di folder yang sama dengan exe LocalHands yang sedang jalan — sejak v0.2.14 dua lokasi itu ikut dicari.
+4. Buka Settings LocalHands: chip **MCP MT5** harus menunjukkan **TOKEN TERPASANG**. Chip itu tidak pernah menampilkan isi token. Kalau masih **TOKEN BELUM**, chip menampilkan path yang dicari LocalHands — cocokkan dengan lokasi file di langkah 3. File boleh disimpan Notepad sebagai UTF-8 maupun Unicode (UTF-16), dua-duanya terbaca.
+5. Kabari Muse “token MCP MT5 udah”. MT5 harus tetap jalan supaya MCP server-nya bisa dihubungi; kalau MT5 mati, Muse menerima error 502 yang jelas.

@@ -26,7 +26,7 @@ import (
 	"unicode/utf8"
 )
 
-const version = "0.2.10"
+const version = "0.2.15"
 const appName = "LocalHands"
 const appSlogan = "Your Muse Partner"
 
@@ -59,8 +59,14 @@ type settingsResponse struct {
 	FullAccessPermanent        bool   `json:"fullAccessPermanent"`
 	FullAccessMode             string `json:"fullAccessMode"`
 	LocalAddr                  string `json:"localAddr,omitempty"`
-	Autostart                  bool   `json:"autostart"`
-	AutostartPath              string `json:"autostartPath,omitempty"`
+	// Mt5McpTokenInstalled hanya ada/tidak, token tidak pernah dikirim.
+	// Mt5McpTokenPath hanya path kandidat yang dipakai/dicari (v0.2.12).
+	// Mt5McpTokenDiag metadata per kandidat, tanpa isi file (v0.2.13).
+	Mt5McpTokenInstalled bool                `json:"mt5McpTokenInstalled"`
+	Mt5McpTokenPath      string              `json:"mt5McpTokenPath,omitempty"`
+	Mt5McpTokenDiag      []mt5TokenDiagEntry `json:"mt5McpTokenDiag,omitempty"`
+	Autostart            bool                `json:"autostart"`
+	AutostartPath        string              `json:"autostartPath,omitempty"`
 }
 
 type agent struct {
@@ -92,6 +98,13 @@ type agent struct {
 	cleanupQuarantineDir string
 	cleanupExePath       string
 	cleanupClock         func() time.Time
+	// Jembatan MCP MT5 (v0.2.11): override hanya untuk tes; produksi
+	// memakai %LOCALAPPDATA%\LocalHands\mt5-mcp-token.txt dan
+	// http://127.0.0.1:22346/mcp (lihat mt5mcp.go).
+	mt5TokenPath  string
+	mt5TokenPaths []string
+	mt5MCPURL     string
+	mt5HTTPClient *http.Client
 	// Tombol OFF (v0.2.6): shutdownHook diisi run() dengan server.Shutdown;
 	// tes menginjeksi hook sendiri supaya proses tes tidak ikut mati.
 	shutdownHook    func()
@@ -647,6 +660,9 @@ func (a *agent) healthHandler(w http.ResponseWriter, r *http.Request) {
 		"fullAccessSecondsRemaining": remaining,
 		"fullAccessPermanent":        a.fullAccessPermanent(),
 		"fullAccessMode":             a.fullAccessModeName(),
+		"mt5McpTokenInstalled":       a.mt5TokenInstalled(),
+		"mt5McpTokenPath":            a.mt5TokenPathUsed(),
+		"mt5McpTokenDiag":            a.mt5TokenDiag(),
 	})
 }
 
@@ -1323,6 +1339,7 @@ func (a *agent) settingsGetHandler(w http.ResponseWriter, r *http.Request) {
 		MaxDownloadBytes: cfg.MaxDownloadBytes, ChromeUserDataDir: cfg.ChromeUserDataDir,
 		ChromeConnected: a.cdp.connected(), LocalAddr: a.localAddr(), Autostart: autostart, AutostartPath: autostartPath,
 		FullAccess: a.fullAccessActive(), FullAccessSecondsRemaining: a.fullAccessRemaining(), FullAccessPermanent: a.fullAccessPermanent(), FullAccessMode: a.fullAccessModeName(),
+		Mt5McpTokenInstalled: a.mt5TokenInstalled(), Mt5McpTokenPath: a.mt5TokenPathUsed(), Mt5McpTokenDiag: a.mt5TokenDiag(),
 	})
 }
 
@@ -1451,6 +1468,7 @@ func (a *agent) routes() http.Handler {
 	mux.HandleFunc("POST /api/cleanup/preview", a.requireAPI(a.cleanupPreviewHandler))
 	mux.HandleFunc("POST /api/cleanup/run", a.requireAPI(a.cleanupRunHandler))
 	mux.HandleFunc("POST /api/cleanup/restore", a.requireAPI(a.cleanupRestoreHandler))
+	mux.HandleFunc("POST /api/quarantine", a.requireAPI(a.quarantineHandler))
 	mux.HandleFunc("GET /api/programs", a.requireAPI(a.programListHandler))
 	mux.HandleFunc("GET /api/programs/installed", a.requireAPI(a.installedAppsHandler))
 	mux.HandleFunc("GET /api/programs/winget-list", a.requireAPI(a.wingetListHandler))
@@ -1470,6 +1488,7 @@ func (a *agent) routes() http.Handler {
 	mux.HandleFunc("GET /api/browser/snapshot", a.requireAPI(a.browserSnapshotHandler))
 	mux.HandleFunc("POST /api/browser/type", a.requireAPI(a.browserTypeHandler))
 	mux.HandleFunc("GET /api/browser/screenshot", a.requireAPI(a.browserScreenshotHandler))
+	mux.HandleFunc("POST /api/mt5-mcp", a.requireAPI(a.mt5MCPHandler))
 	return mux
 }
 
