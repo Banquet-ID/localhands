@@ -26,7 +26,7 @@ import (
 	"unicode/utf8"
 )
 
-const version = "0.2.16"
+const version = "0.2.17"
 const appName = "LocalHands"
 const appSlogan = "Your Muse Partner"
 
@@ -1589,6 +1589,12 @@ func (a *agent) routes() http.Handler {
 	mux.HandleFunc("POST /api/browser/type", a.requireAPI(a.browserTypeHandler))
 	mux.HandleFunc("POST /api/browser/upload-file", a.requireAPI(a.browserUploadFileHandler))
 	mux.HandleFunc("GET /api/browser/screenshot", a.requireAPI(a.browserScreenshotHandler))
+	mux.HandleFunc("GET /api/desktop/screenshot", a.requireAPI(a.desktopScreenshotHandler))
+	mux.HandleFunc("GET /api/desktop/windows", a.requireAPI(a.desktopWindowsHandler))
+	mux.HandleFunc("POST /api/desktop/click", a.requireAPI(a.desktopClickHandler))
+	mux.HandleFunc("POST /api/desktop/type", a.requireAPI(a.desktopTypeHandler))
+	mux.HandleFunc("POST /api/desktop/key", a.requireAPI(a.desktopKeyHandler))
+	mux.HandleFunc("POST /api/desktop/scroll", a.requireAPI(a.desktopScrollHandler))
 	mux.HandleFunc("POST /api/mt5-mcp", a.requireAPI(a.mt5MCPHandler))
 	return mux
 }

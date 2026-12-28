@@ -14,6 +14,7 @@ AI assistant yang berjalan di cloud tidak bisa menyentuh file, program, dan brow
 - **Your apps, launched.** Agent memindai program terpasang dari banyak sumber (registry, Start Menu, Desktop, taskbar, App Paths, Program Files, AppData, WindowsApps, PATH, proses berjalan); Anda men-tick yang boleh dijalankan. Yang tidak di-tick tidak bisa dijalankan.
 - **Your Chrome, driven.** Buka tab, navigasi, klik, ketik, snapshot teks halaman, dan screenshot di Chrome harian Anda lewat remote debugging resmi Chrome.
 - **Upload file ke form web (v0.2.16).** `POST /api/browser/upload-file` memasang file lokal ke `input[type=file]` halaman lewat sesi CDP yang sudah terhubung (`DOM.setFileInputFiles`), jadi import file ke form web (mis. Import employee shift Talenta) jalan tanpa jendela picker Windows dan tanpa dialog Allow Chrome baru — automation tidak perlu Anda di depan laptop selama Chrome + LocalHands hidup dan terhubung. Guard file yang sama berlaku: path sensitif diblokir walau Full Akses nyala, tanpa Full Akses file wajib di folder izin Settings. Selector default `input[type="file"]`, agent memverifikasi input berisi tepat satu file dan mencatat audit `browser_upload_file`. Tidak ada JavaScript bebas yang diekspos.
+- **Computer-use desktop (v0.2.17).** Tangan GUI cadangan terakhir sesudah jalur terstruktur (file, program ter-tick, browser CDP): `GET /api/desktop/screenshot` (PNG layar utama + header ukuran layar), `GET /api/desktop/windows` (judul, proses, posisi/ukuran, aktif), `POST /api/desktop/click` `{x,y,button}`, `POST /api/desktop/type` `{text}` (Unicode), `POST /api/desktop/key` `{key}` (whitelist enter/tab/esc/space/backspace/delete/panah/home/end/pageup/pagedown/f1-f12, boleh `ctrl+`/`alt+`/`shift+`), dan `POST /api/desktop/scroll` `{x,y,deltaY}`. Semua wajib **Full Access aktif** dan tercatat di audit log; isi teks yang diketik dan judul window tidak pernah masuk audit (hanya panjang teks dan jumlah window). Koordinat piksel fisik layar utama saja — agent menyetel DPI awareness per-monitor sebelum mengukur, screenshot, dan klik, jadi koordinat screenshot = koordinat klik; monitor kedua tidak ditangkap/diklik di versi ini. Layar terkunci/tidur gagal jujur, tidak ada bypass. Klik visual tidak deterministik: pakai screenshot bukti sebelum dan sesudah aksi penting.
 - **Auto-sync Tailscale Serve (v0.2.7).** Port agent bisa pindah bila 8765 dipakai aplikasi lain (fallback 18765/28765/port bebas), sedangkan target `tailscale serve` bersifat statis — itu penyebab koneksi 502/404 berulang yang dulu harus dibenerin manual. Sekarang, sesaat setelah agent start, agent menyelaraskan Serve ke port aktualnya sendiri (`tailscale serve --bg <port>`, argumen tetap + port numerik listener, tanpa shell, timeout 15 detik, di background). `tailscale.exe` dicari di PATH lalu folder instalasi umum. Kegagalan (Tailscale belum terpasang/login) hanya tercatat di audit log dan agent tetap jalan; perintah manual tetap jadi fallback. Matikan fitur ini dengan environment variable `LOCALHANDS_TAILSCALE_SYNC=off`.
 - **Full Akses.** Pemilik bisa menyalakan akses bebas folder+program 30 menit, 1 jam, atau permanen — hanya dari Settings lokal, tercatat di audit log. Permanen butuh konfirmasi dua langkah dan tetap nyala melewati restart sampai dimatikan manual.
 - **Tombol OFF (v0.2.6).** Tombol merah **Matikan LocalHands** di atas halaman Settings mematikan proses beneran (hilang dari Task Manager), dengan pilihan matikan sekarang saja (autostart tetap, hidup lagi saat login Windows berikutnya) atau matikan + autostart off. Beda tiga hal: tutup tab Settings = agent tetap jalan; Pause = agent hidup tapi menolak perintah Muse; OFF = proses mati, Muse tidak bisa akses laptop sampai exe dijalankan lagi manual. Endpoint shutdown hanya bisa dipanggil dari Settings lokal (loopback + token Settings); API key jarak jauh/Tailscale ditolak, jadi Muse tidak bisa mematikan agent dari jauh. Program yang sedang dijalankan agent ikut dihentikan; config/API key/folder izin/tick/Full Akses tidak berubah.
@@ -65,7 +66,7 @@ Agent hanya bind loopback. Akses jarak jauh hanya lewat Tailscale Serve HTTPS pa
 
 ## Cara pakai
 
-1. Build atau ambil `LocalHands-0.2.16.exe`, jalankan (double-click). Halaman Settings terbuka.
+1. Build atau ambil `LocalHands-0.2.17.exe`, jalankan (double-click). Halaman Settings terbuka.
 2. Pilih folder yang boleh diakses Muse. Kosong = akses file mati.
 3. Tick program yang boleh dijalankan, lalu simpan. Kosong = tidak ada program yang bisa dijalankan.
 4. Pasang Tailscale di laptop dan di sisi Muse, login, dan aktifkan MagicDNS + HTTPS Certificates. Agent menyelaraskan `tailscale serve` ke port aktualnya sendiri setiap start (v0.2.7); perintah manual `tailscale serve --bg <port>` hanya fallback bila auto-sync gagal (cek audit log di Settings).
@@ -132,7 +133,7 @@ Panduan langkah demi langkah ada di `PANDUAN-INSTALASI.md`. Jangan lompat langka
 ```powershell
 go test ./...
 $env:GOOS='windows'; $env:GOARCH='amd64'; $env:CGO_ENABLED='0'
-go build -trimpath -ldflags='-s -w -H=windowsgui' -o dist/LocalHands-0.2.16.exe .
+go build -trimpath -ldflags='-s -w -H=windowsgui' -o dist/LocalHands-0.2.17.exe .
 ```
 
 Icon exe LocalHands (monogram lh + titik lime) tertanam lewat `rsrc_windows_amd64.syso` (resource RT_ICON/RT_GROUP_ICON, 6 ukuran PNG dari `localhands.ico`). Regenerasi dengan `python3 tools-make-icon-syso.py` bila logo berubah; tidak perlu rsrc/goversioninfo.
@@ -175,4 +176,10 @@ Semua endpoint tool memerlukan `Authorization: Bearer <API key>`.
 - `GET /api/browser/snapshot?targetId=...` untuk teks halaman dan kontrol yang terlihat
 - `POST /api/browser/type` dengan JSON `{"targetId":"...","selector":"...","text":"...","submit":false}`
 - `GET /api/browser/screenshot?targetId=...`
+- `GET /api/desktop/screenshot` PNG layar utama (header `X-Screen-Width`/`X-Screen-Height`), wajib Full Access
+- `GET /api/desktop/windows` daftar window terlihat, wajib Full Access
+- `POST /api/desktop/click` `{x,y,button}` klik koordinat layar utama, wajib Full Access
+- `POST /api/desktop/type` `{text}` ketik teks Unicode, wajib Full Access
+- `POST /api/desktop/key` `{key}` tombol whitelist (boleh `ctrl+`/`alt+`/`shift+`), wajib Full Access
+- `POST /api/desktop/scroll` `{x,y,deltaY}` scroll roda mouse di koordinat, wajib Full Access
 - `POST /api/mt5-mcp` body JSON-RPC diteruskan ke MCP server MT5 lokal `127.0.0.1:22346` (token dari `%LOCALAPPDATA%\LocalHands\mt5-mcp-token.txt`)
