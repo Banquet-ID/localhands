@@ -26,7 +26,7 @@ import (
 	"unicode/utf8"
 )
 
-const version = "0.2.15"
+const version = "0.2.16"
 const appName = "LocalHands"
 const appSlogan = "Your Muse Partner"
 
@@ -1281,6 +1281,106 @@ func (a *agent) browserTypeHandler(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{"ok": true, "selector": req.Selector})
 }
 
+// validateBrowserUploadFile resolves the file Muse wants to attach to a
+// page's file input. The same guard as every other file operation applies:
+// sensitive paths stay blocked even during Full Akses, and without Full
+// Akses the file must live inside a Settings allowed root.
+func (a *agent) validateBrowserUploadFile(inputPath, selector string) (resolved, cleanSelector string, size int64, err error) {
+	cleanSelector = strings.TrimSpace(selector)
+	if cleanSelector == "" {
+		cleanSelector = `input[type="file"]`
+	}
+	resolved, err = a.resolveAllowedPath(inputPath, true)
+	if err != nil {
+		return "", cleanSelector, 0, err
+	}
+	info, err := os.Stat(resolved)
+	if err != nil {
+		return "", cleanSelector, 0, err
+	}
+	if !info.Mode().IsRegular() {
+		return "", cleanSelector, 0, errors.New("path bukan file reguler")
+	}
+	return resolved, cleanSelector, info.Size(), nil
+}
+
+// browserUploadFileHandler attaches a local file to a page's
+// input[type=file] through the already-connected CDP session
+// (DOM.setFileInputFiles), so importing a file into a web form needs no
+// Windows file picker and no new Chrome Allow dialog. It exposes no
+// arbitrary JavaScript: the selector only locates the file input.
+func (a *agent) browserUploadFileHandler(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		TargetID string `json:"targetId"`
+		Selector string `json:"selector"`
+		Path     string `json:"path"`
+	}
+	if err := decodeJSON(r, &req); err != nil {
+		writeError(w, http.StatusBadRequest, err)
+		return
+	}
+	path, selector, size, err := a.validateBrowserUploadFile(req.Path, req.Selector)
+	if err != nil {
+		a.audit("browser_upload_file", req.Path, false, err)
+		writeError(w, http.StatusForbidden, err)
+		return
+	}
+	err = a.withBrowserSession(req.TargetID, func(sessionID string) error {
+		if _, err := a.cdp.call(sessionID, "DOM.enable", nil); err != nil {
+			return err
+		}
+		raw, err := a.cdp.call(sessionID, "DOM.getDocument", map[string]any{"depth": 1})
+		if err != nil {
+			return err
+		}
+		var doc struct {
+			Root struct {
+				NodeID int64 `json:"nodeId"`
+			} `json:"root"`
+		}
+		if err := json.Unmarshal(raw, &doc); err != nil {
+			return err
+		}
+		raw, err = a.cdp.call(sessionID, "DOM.querySelector", map[string]any{
+			"nodeId": doc.Root.NodeID, "selector": selector,
+		})
+		if err != nil {
+			return err
+		}
+		var found struct {
+			NodeID int64 `json:"nodeId"`
+		}
+		if err := json.Unmarshal(raw, &found); err != nil {
+			return err
+		}
+		if found.NodeID == 0 {
+			return fmt.Errorf("elemen tidak ditemukan: %s", selector)
+		}
+		if _, err := a.cdp.call(sessionID, "DOM.setFileInputFiles", map[string]any{
+			"files": []string{path}, "nodeId": found.NodeID,
+		}); err != nil {
+			return err
+		}
+		selectorJSON, _ := json.Marshal(selector)
+		expr := fmt.Sprintf(`(() => { const el = document.querySelector(%s); return el && el.files ? el.files.length : 0; })()`, selectorJSON)
+		raw, err = a.evaluate(sessionID, expr)
+		if err != nil {
+			return err
+		}
+		if string(raw) != "1" {
+			return errors.New("file tidak terpasang di input halaman")
+		}
+		return nil
+	})
+	if err != nil {
+		a.audit("browser_upload_file", path, false, err)
+		writeError(w, http.StatusBadGateway, err)
+		return
+	}
+	a.audit("browser_upload_file", path, true, nil)
+	writeJSON(w, http.StatusOK, map[string]any{"ok": true, "selector": selector, "path": path, "size": size})
+}
+
 func (a *agent) browserScreenshotHandler(w http.ResponseWriter, r *http.Request) {
 	targetID := r.URL.Query().Get("targetId")
 	var imageData []byte
@@ -1487,6 +1587,7 @@ func (a *agent) routes() http.Handler {
 	mux.HandleFunc("POST /api/browser/click-text", a.requireAPI(a.browserClickTextHandler))
 	mux.HandleFunc("GET /api/browser/snapshot", a.requireAPI(a.browserSnapshotHandler))
 	mux.HandleFunc("POST /api/browser/type", a.requireAPI(a.browserTypeHandler))
+	mux.HandleFunc("POST /api/browser/upload-file", a.requireAPI(a.browserUploadFileHandler))
 	mux.HandleFunc("GET /api/browser/screenshot", a.requireAPI(a.browserScreenshotHandler))
 	mux.HandleFunc("POST /api/mt5-mcp", a.requireAPI(a.mt5MCPHandler))
 	return mux

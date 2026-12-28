@@ -13,6 +13,7 @@ AI assistant yang berjalan di cloud tidak bisa menyentuh file, program, dan brow
 - **Your files, fetched.** List, baca, download, upload, dan buka file di folder yang Anda izinkan di Settings.
 - **Your apps, launched.** Agent memindai program terpasang dari banyak sumber (registry, Start Menu, Desktop, taskbar, App Paths, Program Files, AppData, WindowsApps, PATH, proses berjalan); Anda men-tick yang boleh dijalankan. Yang tidak di-tick tidak bisa dijalankan.
 - **Your Chrome, driven.** Buka tab, navigasi, klik, ketik, snapshot teks halaman, dan screenshot di Chrome harian Anda lewat remote debugging resmi Chrome.
+- **Upload file ke form web (v0.2.16).** `POST /api/browser/upload-file` memasang file lokal ke `input[type=file]` halaman lewat sesi CDP yang sudah terhubung (`DOM.setFileInputFiles`), jadi import file ke form web (mis. Import employee shift Talenta) jalan tanpa jendela picker Windows dan tanpa dialog Allow Chrome baru — automation tidak perlu Anda di depan laptop selama Chrome + LocalHands hidup dan terhubung. Guard file yang sama berlaku: path sensitif diblokir walau Full Akses nyala, tanpa Full Akses file wajib di folder izin Settings. Selector default `input[type="file"]`, agent memverifikasi input berisi tepat satu file dan mencatat audit `browser_upload_file`. Tidak ada JavaScript bebas yang diekspos.
 - **Auto-sync Tailscale Serve (v0.2.7).** Port agent bisa pindah bila 8765 dipakai aplikasi lain (fallback 18765/28765/port bebas), sedangkan target `tailscale serve` bersifat statis — itu penyebab koneksi 502/404 berulang yang dulu harus dibenerin manual. Sekarang, sesaat setelah agent start, agent menyelaraskan Serve ke port aktualnya sendiri (`tailscale serve --bg <port>`, argumen tetap + port numerik listener, tanpa shell, timeout 15 detik, di background). `tailscale.exe` dicari di PATH lalu folder instalasi umum. Kegagalan (Tailscale belum terpasang/login) hanya tercatat di audit log dan agent tetap jalan; perintah manual tetap jadi fallback. Matikan fitur ini dengan environment variable `LOCALHANDS_TAILSCALE_SYNC=off`.
 - **Full Akses.** Pemilik bisa menyalakan akses bebas folder+program 30 menit, 1 jam, atau permanen — hanya dari Settings lokal, tercatat di audit log. Permanen butuh konfirmasi dua langkah dan tetap nyala melewati restart sampai dimatikan manual.
 - **Tombol OFF (v0.2.6).** Tombol merah **Matikan LocalHands** di atas halaman Settings mematikan proses beneran (hilang dari Task Manager), dengan pilihan matikan sekarang saja (autostart tetap, hidup lagi saat login Windows berikutnya) atau matikan + autostart off. Beda tiga hal: tutup tab Settings = agent tetap jalan; Pause = agent hidup tapi menolak perintah Muse; OFF = proses mati, Muse tidak bisa akses laptop sampai exe dijalankan lagi manual. Endpoint shutdown hanya bisa dipanggil dari Settings lokal (loopback + token Settings); API key jarak jauh/Tailscale ditolak, jadi Muse tidak bisa mematikan agent dari jauh. Program yang sedang dijalankan agent ikut dihentikan; config/API key/folder izin/tick/Full Akses tidak berubah.
@@ -64,7 +65,7 @@ Agent hanya bind loopback. Akses jarak jauh hanya lewat Tailscale Serve HTTPS pa
 
 ## Cara pakai
 
-1. Build atau ambil `LocalHands-0.2.15.exe`, jalankan (double-click). Halaman Settings terbuka.
+1. Build atau ambil `LocalHands-0.2.16.exe`, jalankan (double-click). Halaman Settings terbuka.
 2. Pilih folder yang boleh diakses Muse. Kosong = akses file mati.
 3. Tick program yang boleh dijalankan, lalu simpan. Kosong = tidak ada program yang bisa dijalankan.
 4. Pasang Tailscale di laptop dan di sisi Muse, login, dan aktifkan MagicDNS + HTTPS Certificates. Agent menyelaraskan `tailscale serve` ke port aktualnya sendiri setiap start (v0.2.7); perintah manual `tailscale serve --bg <port>` hanya fallback bila auto-sync gagal (cek audit log di Settings).
@@ -131,7 +132,7 @@ Panduan langkah demi langkah ada di `PANDUAN-INSTALASI.md`. Jangan lompat langka
 ```powershell
 go test ./...
 $env:GOOS='windows'; $env:GOARCH='amd64'; $env:CGO_ENABLED='0'
-go build -trimpath -ldflags='-s -w -H=windowsgui' -o dist/LocalHands-0.2.15.exe .
+go build -trimpath -ldflags='-s -w -H=windowsgui' -o dist/LocalHands-0.2.16.exe .
 ```
 
 Icon exe LocalHands (monogram lh + titik lime) tertanam lewat `rsrc_windows_amd64.syso` (resource RT_ICON/RT_GROUP_ICON, 6 ukuran PNG dari `localhands.ico`). Regenerasi dengan `python3 tools-make-icon-syso.py` bila logo berubah; tidak perlu rsrc/goversioninfo.
